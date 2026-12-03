@@ -1,0 +1,39 @@
+{
+  "about": "Output of a live scan on 2026-12-03. Only facts the source page states are recorded; anything not stated is left out and explained in notes. price_updated is the date the price was seen on the page. Registers consulted: INSETA accredited provider list (as at 31 March 2023, stale); QCTO provider database (Airtable embed, not machine-readable here). Neither could be matched to these providers, so no accreditation is recorded.",
+  "providers": [
+    {
+      "source_url": "https://www.henleysa.ac.za/short-courses/nextgen-project-management",
+      "collected_on": "2026-12-03",
+      "provider": {"name": "Henley Business School Africa", "type": "exec-ed", "city": "Johannesburg", "province": "Gauteng"},
+      "courses": [
+        {"title": "NextGen Project Management with AI", "category": "Project management", "days": 3, "mode": "onsite",
+         "summary": "Three-day in-person course on project planning and delivery with AI tools.",
+         "outcomes": "Core project planning, execution, stakeholder management and risk handling; using AI tools for forecasting, costing and reporting.",
+         "price": 14999, "price_updated": "2026-12-03", "starts": "2027-04-13",
+         "notes": "R14,999 including VAT. The page does not say whether this is per person, or which date the price applies to. It lists 13-15 April 2027 and also 11-13 November 2026 (already past), so intake dates may be out of date. Maximum group size is not stated. The page calls Henley 'quadruple-accredited' without naming bodies, so no accreditation is recorded. Venue: Henley Africa Campus, Paulshof."}
+      ]
+    },
+    {
+      "source_url": "https://www.enterprises.up.ac.za/course/online-short-course-on-project-management-principles-practices-and-scheduling-2",
+      "collected_on": "2026-12-03",
+      "provider": {"name": "Enterprises UP", "type": "university"},
+      "courses": [
+        {"title": "Short Course on Project Management Principles, Practices and Scheduling (Online)", "category": "Project management", "mode": "online",
+         "price": 9870, "price_updated": "2026-12-03",
+         "notes": "R9,870 'Standard Course Fee' including VAT. Not stated on the page: per-person basis, the date the price applies to, duration, intake dates, maximum group size, city and province. Complete these before publishing. The page offers a 'Certificate of Successful Completion' and names no accreditation. Legal name in the footer: Enterprises University of Pretoria (Pty) Ltd."}
+      ]
+    },
+    {
+      "source_url": "https://bmigroup.com/za/coverland-roofing-academy/training-courses/working-at-heights",
+      "collected_on": "2026-12-03",
+      "provider": {"name": "Coverland Roofing Academy (BMI South Africa)", "type": "private", "city": "Germiston", "province": "Gauteng"},
+      "courses": [
+        {"title": "Working at Heights", "category": "Occupational health & safety", "days": 2,
+         "summary": "Two-day course at the academy in Germiston.",
+         "outcomes": "Qualifying learners are able to follow fall arrest principles to perform work at height safely.",
+         "price": 1850, "price_updated": "2026-12-03",
+         "notes": "R1,850 including VAT; per-person basis and the date the price applies to are not stated. Intakes are listed as '6-7 May; 4-5 November' with no year, so no intake date is recorded. Delivery mode and maximum group size are not stated (the venue is a physical address in Germiston). The page lists unit standards 261664 and 229998 but names no accrediting body, so no accreditation is recorded."}
+      ]
+    }
+  ]
+}

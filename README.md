@@ -28,6 +28,30 @@ Production: `gunicorn --bind 0.0.0.0:$PORT app:app` (see `Procfile` / `.replit`)
 ## Sample journey
 Open `/guide` (also "How to use this" in the menu) for the scripted walkthrough with deep links. In short: search "project management", Johannesburg, 25 learners. Expect 5 results (3 priced, 2 Request Quote). Compare up to three, enquire with POPIA consent, then log in as the provider to see the lead and as admin to approve a listing and change verification.
 
+## Listings from public sources
+Providers can also be compiled from public accreditation lists and provider websites, then reviewed before they go live.
+
+1. Produce a JSON file like `sample_data/providers_scan.json`. Each record needs `source_url`, `collected_on`, the provider and at least one programme. A price must carry `price_updated`.
+2. Load it from the admin dashboard (Imports and claims) or run `python import_providers.py file.json`. Records go to a review queue; nothing is public yet.
+3. An admin approves (with corrections) or rejects each record. Approved providers appear as **Unclaimed listings** with the source link and collection date. Stated accreditation is saved as an unverified claim.
+4. Every published price shows "Price updated <date>"; prices older than six months are flagged as possibly out of date. No price means Request Quote.
+5. A provider account with no programmes can request to claim an unclaimed profile. An admin confirms it, then the provider can edit; edits to live programmes are re-moderated.
+
+The scanning agent itself is not part of this repository: it only needs to write the JSON format above.
+
+## Public registers to scan (checked 3 Dec 2026)
+| Register | What it gives | Status when checked |
+|---|---|---|
+| QCTO database of accredited skills development providers and assessment centres (qcto.org.za, "Databases of SDPs") | Accredited providers; accreditation is valid for five years | Published as an Airtable embed. Not readable by our tools, and its terms of use were not read. Needs a manual export or QCTO's permission. |
+| SETA accredited provider lists (each SETA publishes its own; INSETA's is a PDF) | Name, accreditation number and status, dates, region, programmes | INSETA's list is "as at 31 March 2023" and almost every end date is 30 June 2023, so it is stale. Use only as a lead, never as current accreditation. |
+| SAQA NLRD provider list and registered qualifications (saqa.org.za, regqs.saqa.org.za) | Registered qualifications and unit standards | The provider list is a download that was not read. Qualification pages are public. |
+| DHET registers of private colleges and private higher education institutions (dhet.gov.za) | Whether an institution is legally registered | Current register not retrieved. Search surfaced only old copies and third-party sites, which are not authoritative. |
+| Not yet checked | CHE/HEQC accredited programmes, Umalusi, CIPC company status, professional bodies | To do before launch. |
+
+Terms of use for each source must be read before any automated collection.
+
+`sample_data/live_scan_2026-12-03.json` is a real scan of three provider pages. Only stated facts are recorded; missing facts are left blank and explained in notes, so the reviewer has to complete them (city, province, delivery mode, group size, price basis). Load it with `python import_providers.py sample_data/live_scan_2026-12-03.json`.
+
 ## Trust rules kept in the code
 - "Verified" shows only when an admin recorded authority, method and date checked.
 - Quote-only courses store no price and show Request Quote.
@@ -37,6 +61,8 @@ Open `/guide` (also "How to use this" in the menu) for the scripted walkthrough 
 
 ## Project structure
     app.py               routes, trust logic (creds, cost), matching, audit, auth
+    import_providers.py  load scanned records into the review queue
+    sample_data/         example scanner output
     seed.py              fictional providers, 40 courses, credentials, demo users
     templates/           Jinja pages; _macros.html holds seals, price, tiles
     static/css/          tokens, base, components, pages

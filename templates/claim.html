@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Claim {{ o.name }} · SkillsCompare SA{% endblock %}
+{% block c %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('provider_page', oid=o.id) }}">{{ o.name }}</a> <span aria-hidden="true">/</span> Claim profile</nav>
+<div class="page-head"><p class="eyebrow">Provider profile</p><h1>Claim {{ o.name }}</h1>
+  <p class="lede">This listing was compiled from public sources. Claiming it lets you correct details, add programmes and receive enquiries.</p></div>
+<div class="detail">
+  <div class="detail__main">
+    {% if pend %}
+      <div class="panel"><h2 class="panel__t">Claim request received</h2><p>Your request was sent on {{ pend.requested_at }}. An administrator will confirm that you represent {{ o.name }} and then enable editing. You will see the result in your provider dashboard.</p></div>
+    {% elif blocked %}
+      <div class="panel"><h2 class="panel__t">This account already manages another provider</h2><p>To claim {{ o.name }}, sign in with a provider account that has no programmes yet, or contact us so an administrator can help.</p></div>
+    {% else %}
+    <form method="post" class="panel authform" style="max-width:none">{{ csrf() }}
+      <label for="evidence">How can we confirm you represent {{ o.name }}? <span class="req">required</span>
+        <span class="hint">Your role, a work email at the provider’s own domain, or a phone number we can call back. Do not send ID numbers.</span></label>
+      <textarea id="evidence" name="evidence" rows="4" required minlength="20">{{ ev }}</textarea>
+      <p><button class="btn" type="submit">Request to claim this profile</button></p>
+    </form>
+    {% endif %}
+  </div>
+  <aside class="detail__side"><div class="panel panel--plain"><h2 class="panel__t">What happens next</h2>
+    <ol class="next-steps"><li>An administrator checks your request.</li><li>Once approved, you manage this profile from your dashboard.</li><li>Any change to a live programme is reviewed before it appears publicly.</li></ol>
+    <p class="mut">The date on each price is updated whenever you change it.</p></div></aside>
+</div>
+{% endblock %}

@@ -33,8 +33,18 @@
 <span class="price price--quote"><span class="price__fig">Request Quote</span><span class="price__basis">{{ c.cost.basis }}</span></span>
 {%- else -%}
 {%- set parts = c.cost.line.split(' per ') -%}
-<span class="price"><span class="price__fig">{{ parts[0] }} <small>per {{ parts[1] }}</small></span><span class="price__basis">{{ c.cost.basis }}</span></span>
+<span class="price"><span class="price__fig">{{ parts[0] }} <small>per {{ parts[1] }}</small></span><span class="price__basis">{{ c.cost.basis }}</span>
+{%- if c.price_updated %}<span class="price__upd{{ ' is-stale' if c.price_updated|stale }}">Price updated {{ c.price_updated|fmtdate }}{% if c.price_updated|stale %}. May be out of date: confirm with the provider.{% endif %}</span>{% endif %}</span>
 {%- endif %}
+{%- endmacro %}
+
+{#- Listings compiled from public sources are labelled, dated and linked to their source. full=true adds the claim link. -#}
+{% macro source_tag(c, full=false) -%}
+{%- if c.claim == 'unclaimed' -%}
+<p class="srcnote"><span class="srcnote__tag">Unclaimed listing</span> Compiled from public sources on {{ (c.collected_on or c.ocol)|fmtdate }}.
+ <a href="{{ c.source_url or c.osrc }}" target="_blank" rel="noopener nofollow">View source<span class="vh"> (opens in a new tab)</span></a>{% if full %}
+ · <a href="{{ url_for('claim', oid=c.org_id) }}">Are you this provider? Claim this profile</a>{% endif %}</p>
+{%- endif -%}
 {%- endmacro %}
 
 {#- Logo mark (inline so it inherits the colour tokens; legible at 24px and 120px). -#}

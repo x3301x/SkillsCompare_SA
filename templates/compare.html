@@ -23,11 +23,12 @@
 {%- elif key == 'ptype' -%}{{ c.otype|ptype }}
 {%- elif key == 'outcomes' -%}{{ c.outcomes }}
 {%- elif key == 'creds' -%}{{ seals(c.creds) }}
+{%- elif key == 'src' -%}{% if c.claim == 'unclaimed' %}Unclaimed listing. Compiled from public sources on {{ (c.collected_on or c.ocol)|fmtdate }}.{% else %}Supplied by the provider{% endif %}
 {%- elif key == 'checks' -%}{% for k in c.creds if k.state == 'verified' %}<span class="chkline">{{ k.row.authority }}<span class="mut"> {{ k.row.method }} · {{ k.row.checked_on }}</span></span>{% else %}<span class="mut">No check on record</span>{% endfor %}
 {%- endif -%}
 {%- endmacro %}
 
-{% set rows = [('price', 'Published price'), ('basis', 'Pricing basis'), ('total', 'Estimated total for ' ~ n ~ ' learners'), ('per', 'Equivalent per learner'), ('days', 'Duration'), ('mode', 'Delivery'), ('loc', 'Location'), ('starts', 'Next intake'), ('cap', 'Capacity'), ('ptype', 'Provider type'), ('outcomes', 'Programme outcomes'), ('creds', 'Credential status'), ('checks', 'Check on record')] %}
+{% set rows = [('price', 'Published price'), ('basis', 'Pricing basis'), ('total', 'Estimated total for ' ~ n ~ ' learners'), ('per', 'Equivalent per learner'), ('days', 'Duration'), ('mode', 'Delivery'), ('loc', 'Location'), ('starts', 'Next intake'), ('cap', 'Capacity'), ('ptype', 'Provider type'), ('outcomes', 'Programme outcomes'), ('creds', 'Credential status'), ('checks', 'Check on record'), ('src', 'Listing source')] %}
 {#- Lowest published figures: only meaningful when two or more programmes carry a price. -#}
 {% set priced = items|rejectattr('cost.quote')|list %}
 {% set low = {'total': priced|map(attribute='cost.total')|min, 'per': priced|map(attribute='cost.per')|min} if priced|length >= 2 else none %}

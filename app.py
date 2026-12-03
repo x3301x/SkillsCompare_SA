@@ -1,6 +1,6 @@
 """SkillsCompare SA. Run: python app.py  (Flask + SQLite, no other deps).
 Routes and business rules live here; seed data is in seed.py; markup in templates/; styling in static/css/."""
-import os, sqlite3, csv, io, secrets, datetime as dt
+import os, sqlite3, csv, io, json, secrets, datetime as dt
 from urllib.parse import urlencode
 from functools import wraps
 from flask import Flask, g, session, request, redirect, url_for, render_template, abort, flash, Response, send_from_directory
@@ -58,13 +58,13 @@ def creds(c):
 def cost(c, n):
     n = n or 1
     if c['price_type'] == 'quote' or c['price'] is None: return dict(quote=True, per=None, total=None, line='Request Quote', basis='Price on request: provider quotes after your enquiry')
-    if c['price_unit'] == 'learner': return dict(quote=False, per=c['price'], total=c['price'] * n, line=f"R{c['price']:,} per learner", basis=f"≈ R{c['price'] * n:,} for {n} learners")
+    if c['price_unit'] == 'learner': return dict(quote=False, per=c['price'], total=c['price'] * n, line=f"R{c['price']:,} per learner", basis=f"≈ R{c['price'] * n:,} for {n} learner{'' if n == 1 else 's'}")
     return dict(quote=False, per=c['price'] / n, total=c['price'], line=f"R{c['price']:,} per cohort", basis=f"≈ R{c['price'] / n:,.0f} per learner at {n} learners (cohort up to {c['capacity']})")
 
 def run_search(a):
     f = dict(q=a.get('q', '').strip().lower(), cat=num(a.get('cat')), province=a.get('province', ''), city=a.get('city', ''), modes=a.getlist('mode'),
              ptype=a.get('ptype', ''), cred=a.get('cred', ''), ckind=a.get('ckind', ''), start=a.get('start', '')[:10], maxp=num(a.get('maxp')), maxd=num(a.get('maxd')), n=num(a.get('learners')) or 0)
-    rows = q("select c.*,o.name org,o.type otype,k.name cat from courses c join orgs o on o.id=c.org_id join categories k on k.id=c.cat_id where c.status='listed' and o.status='approved'")
+    rows = q("select c.*,o.name org,o.type otype,k.name cat,o.claim,o.source_url osrc,o.collected_on ocol,o.accreditation oacc from courses c join orgs o on o.id=c.org_id join categories k on k.id=c.cat_id where c.status='listed' and o.status='approved'")
     out = []
     for r in rows:
         c = dict(r); s = 0; why = []; flags = []; online = c['mode'] == 'online'
@@ -109,6 +109,9 @@ def need(*roles):
         def w(*a, **k):
             if not session.get('uid'): return redirect(url_for('login', next=request.path))
             if session['role'] not in roles: abort(403)
+            if session['role'] == 'provider':
+                u = q('select org_id from users where id=?', (session['uid'],), one=True)
+                if u: session['org'] = u['org_id']
             return fn(*a, **k)
         return w
     return d
@@ -155,7 +158,7 @@ def course(cid):
     c = getc(cid); n = num(request.args.get('learners')) or 0
     return render_template('course.html', c=c, cs=creds(c), cost=cost(c, n or 25), n=n or 25)
 def getc(cid):
-    c = q("select c.*,o.name org,o.type otype,o.email,k.name cat from courses c join orgs o on o.id=c.org_id join categories k on k.id=c.cat_id where c.id=? and c.status='listed' and o.status='approved'", (cid,), one=True)
+    c = q("select c.*,o.name org,o.type otype,o.email,k.name cat,o.claim,o.source_url osrc,o.collected_on ocol,o.accreditation oacc from courses c join orgs o on o.id=c.org_id join categories k on k.id=c.cat_id where c.id=? and c.status='listed' and o.status='approved'", (cid,), one=True)
     if not c: abort(404)
     return dict(c)
 @app.post('/compare/add/<int:cid>')
@@ -177,6 +180,10 @@ def compare():
         c['cost'] = cost(c, n); c['creds'] = creds(c); items.append(c)
     if len(items) >= 2: x('insert into events(kind,cat_id,province,at) values(?,?,?,?)', ('compare', items[0]['cat_id'], items[0]['province'], now()))
     return render_template('compare.html', items=items, n=n)
+def consent_for(c):
+    t = CONSENT.format(org=c['org'])
+    if c.get('claim') == 'unclaimed': t += ' This provider has not yet claimed its profile on SkillsCompare SA, so your details are held securely and shared with them only if and when they claim it.'
+    return t
 def enq_ctx(c, f): return dict(cr=creds(c), pr=cost(c, num(f.get('learners')) or 25))
 @app.route('/enquire/<int:cid>', methods=['GET', 'POST'])
 @need('employer')
@@ -187,16 +194,16 @@ def enquire(cid):
         if not f.get('name', '').strip(): errs['name'] = 'Enter your name.'
         if '@' not in f.get('email', ''): errs['email'] = 'Enter a valid email address.'
         if not f.get('consent'): errs['consent'] = 'Consent is required: without it we cannot share your contact details with this provider.'
-        if errs: return render_template('enquire.html', c=c, f=f, d=ud(), cs=CONSENT.format(org=c['org']), errs=errs, **enq_ctx(c, f))
+        if errs: return render_template('enquire.html', c=c, f=f, d=ud(), cs=consent_for(c), errs=errs, **enq_ctx(c, f))
         eid = x('insert into enquiries(course_id,user_id,learners,dates,req_cred,budget,message,contact_name,contact_email,contact_phone,consent_text,consent_at,status,created) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 (cid, session['uid'], num(f.get('learners')), f.get('dates', '')[:100], f.get('req_cred', '')[:100], num(f.get('budget')), f.get('message', '')[:1000],
-                 f['name'][:100], f['email'][:150], f.get('phone', '')[:30], CONSENT.format(org=c['org']), now(), 'new', now()))
+                 f['name'][:100], f['email'][:150], f.get('phone', '')[:30], consent_for(c), now(), 'new', now()))
         audit('consent_recorded', f'enquiry:{eid}', f"shared only with org {c['org_id']}")
-        mail(c['email'], f"New enquiry #{eid}: {c['title']}", 'You have a new lead. Log in to your dashboard to view it. (Contact details are not sent by email.)')
+        if c['email']: mail(c['email'], f"New enquiry #{eid}: {c['title']}", 'You have a new lead. Log in to your dashboard to view it. (Contact details are not sent by email.)')
         mail(f['email'], 'We have received your enquiry', f"Your enquiry #{eid} for {c['title']} was sent to {c['org']}.")
         return redirect(url_for('thanks', eid=eid))
     pre = {k: request.args.get(k, '')[:100] for k in ('learners', 'dates', 'req_cred')}   # carry the search into the enquiry
-    return render_template('enquire.html', c=c, f=pre, d=ud(), cs=CONSENT.format(org=c['org']), errs={}, **enq_ctx(c, pre))
+    return render_template('enquire.html', c=c, f=pre, d=ud(), cs=consent_for(c), errs={}, **enq_ctx(c, pre))
 def ud(): return q('select * from users where id=?', (session['uid'],), one=True)
 @app.route('/thanks/<int:eid>')
 @need('employer')
@@ -299,14 +306,15 @@ def provider():
     cs = q('select * from courses where org_id=?', (session['org'],)); ck = q('select * from credentials where org_id=?', (session['org'],))
     plan = q('select plan from subscriptions where org_id=?', (session['org'],), one=True)
     return render_template('provider.html', o=o, leads=leads, cs=cs, ck=ck, cats=q('select * from categories'), plan=plan['plan'] if plan else 'free',
-                           notes=q('select * from notifications where to_email=? order by id desc limit 5', (o['email'],)), provinces=PROVINCES)
+                           notes=q('select * from notifications where to_email=? order by id desc limit 5', (o['email'],)), provinces=PROVINCES,
+                           claims=q('select cl.*,o.name org from claims cl join orgs o on o.id=cl.org_id where cl.user_id=? order by cl.id desc', (session['uid'],)))
 @app.post('/provider/course')
 @need('provider')
 def add_course():
     o = q('select * from orgs where id=?', (session['org'],), one=True); v, err = course_values(request.form, o)
     if err: flash(err, 'err'); return redirect('/provider#add')
-    cid = x('insert into courses(org_id,cat_id,title,summary,outcomes,days,mode,city,province,capacity,price_type,price,price_unit,status,starts) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-            (o['id'], v['cat'], v['title'], v['summary'], v['outcomes'], v['days'], v['mode'], v['city'], v['province'], v['capacity'], v['price_type'], v['price'], v['unit'], 'pending', v['starts']))
+    cid = x('insert into courses(org_id,cat_id,title,summary,outcomes,days,mode,city,province,capacity,price_type,price,price_unit,status,starts,price_updated) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            (o['id'], v['cat'], v['title'], v['summary'], v['outcomes'], v['days'], v['mode'], v['city'], v['province'], v['capacity'], v['price_type'], v['price'], v['unit'], 'pending', v['starts'], today() if v['price'] else None))
     audit('course_added', f'course:{cid}', 'pending moderation'); flash('Course submitted: it goes live once an admin approves it.', 'ok'); return redirect('/provider#courses')
 def own_course(cid):
     c = q('select * from courses where id=? and org_id=?', (cid, session['org']), one=True)
@@ -320,8 +328,9 @@ def edit_course(cid):
         v, err = course_values(request.form, o)
         if err: flash(err, 'err'); return render_template('provider_course.html', c=dict(c, **request.form), cats=q('select * from categories'), provinces=PROVINCES), 400
         status = 'pending' if c['status'] == 'listed' else c['status']   # a live listing is re-moderated after any edit, so a price cannot change unreviewed
-        x('update courses set cat_id=?,title=?,summary=?,outcomes=?,days=?,mode=?,city=?,province=?,capacity=?,price_type=?,price=?,price_unit=?,starts=?,status=? where id=?',
-          (v['cat'], v['title'], v['summary'], v['outcomes'], v['days'], v['mode'], v['city'], v['province'], v['capacity'], v['price_type'], v['price'], v['unit'], v['starts'], status, cid))
+        x('update courses set cat_id=?,title=?,summary=?,outcomes=?,days=?,mode=?,city=?,province=?,capacity=?,price_type=?,price=?,price_unit=?,starts=?,status=?,price_updated=? where id=?',
+          (v['cat'], v['title'], v['summary'], v['outcomes'], v['days'], v['mode'], v['city'], v['province'], v['capacity'], v['price_type'], v['price'], v['unit'], v['starts'], status,
+           (today() if (v['price'] != c['price'] or v['unit'] != c['price_unit'] or not c['price_updated']) and v['price'] else c['price_updated'] if v['price'] else None), cid))
         audit('course_edited', f'course:{cid}', 'returned to moderation' if status != c['status'] else 'saved')
         flash('Course saved.' + (' It is hidden from search until an admin approves the change.' if status != c['status'] else ''), 'ok'); return redirect('/provider#courses')
     return render_template('provider_course.html', c=dict(c, unit=c['price_unit']), cats=q('select * from categories'), provinces=PROVINCES)
@@ -367,7 +376,9 @@ def admin():
     enq = one("select count(*) from enquiries where status!='withdrawn'"); resp = one("select count(*) from enquiries where status in ('contacted','quoted','closed')"); wd = one("select count(*) from enquiries where status='withdrawn'")
     act = q("select o.id, o.name, (select plan from subscriptions s where s.org_id=o.id) plan, count(case when e.status!='withdrawn' then e.id end) leads, sum(e.status in ('contacted','quoted','closed')) responded, (select count(*) from courses c2 where c2.org_id=o.id and c2.status='listed') listed from orgs o left join courses c on c.org_id=o.id left join enquiries e on e.course_id=c.id where o.kind='provider' and o.status='approved' group by o.id order by leads desc, o.name limit 15")
     bycat = q("select k.id, k.name, sum(ev.kind='search') s, sum(ev.kind='compare') c, (select count(*) from courses cc where cc.cat_id=k.id and cc.status='listed') live from categories k left join events ev on ev.cat_id=k.id group by k.id")
-    return render_template('admin.html', ev=ev, enq=enq, resp=resp, wd=wd, act=act, bycat=bycat, cats=q('select * from categories'),
+    stg = [dict(r, d=json.loads(r['payload'])) for r in q("select * from staging where status='pending' order by id")]
+    claimq = q("select cl.*,u.email,o.name org from claims cl join users u on u.id=cl.user_id join orgs o on o.id=cl.org_id where cl.status='pending' order by cl.id")
+    return render_template('admin.html', provinces=PROVINCES, stg=stg, claimq=claimq, ev=ev, enq=enq, resp=resp, wd=wd, act=act, bycat=bycat, cats=q('select * from categories'),
         porgs=q("select * from orgs where kind='provider' and status='pending'"), pc=q("select c.*,o.name org from courses c join orgs o on o.id=c.org_id where c.status!='listed' or o.status!='approved'"),
         ck=q("select k.*,o.name org,c.title ctitle from credentials k join orgs o on o.id=k.org_id left join courses c on c.id=k.course_id order by k.status='pending' desc, k.id desc"), aud=q('select * from audit order by id desc limit 40'),
         mails=q('select * from notifications order by id desc limit 8'), lc=q("select c.*,o.name org from courses c join orgs o on o.id=c.org_id where c.status='listed' order by c.id desc limit 12"))
@@ -433,6 +444,167 @@ app.jinja_env.filters['ptype'] = lambda t: PTYPE.get(t, t)
 app.jinja_env.filters['kindlabel'] = lambda k: KIND.get(k, k)
 
 # Initialise database when the application is imported by Gunicorn or run locally.
+# ---------------------------------------------------------------- public-source listings: import, review, claim
+@app.template_filter('fmtdate')
+def _fmtdate(v):
+    try: d = dt.date.fromisoformat(str(v)[:10]); return f"{d.day} {d.strftime('%b %Y')}"
+    except ValueError: return v or ''
+@app.template_filter('stale')
+def _stale(v):   # a published price older than six months is flagged as possibly out of date
+    try: return (dt.date.today() - dt.date.fromisoformat(str(v)[:10])).days > 180
+    except ValueError: return False
+
+PTYPES = ('private', 'qcto', 'university', 'tvet', 'exec-ed')
+def migrate():
+    with sqlite3.connect(DB) as con:
+        have = lambda t: {r[1] for r in con.execute(f'pragma table_info({t})')}
+        for t, c, d in [('orgs', 'claim', "text default 'claimed'"), ('orgs', 'source_url', 'text'), ('orgs', 'collected_on', 'text'), ('orgs', 'accreditation', 'text'),
+                        ('courses', 'starts', 'text'), ('courses', 'price_updated', 'text'), ('courses', 'source_url', 'text'), ('courses', 'collected_on', 'text')]:
+            if c not in have(t): con.execute(f'alter table {t} add column {c} {d}')
+        con.execute("create table if not exists staging(id integer primary key, org_name text, payload text, source_url text, collected_on text, status text default 'pending', imported_at text, decided_by text, decided_at text, note text, org_id integer)")
+        con.execute("create table if not exists claims(id integer primary key, org_id integer, user_id integer, evidence text, status text default 'pending', requested_at text, decided_at text, decided_by text)")
+        con.execute("update orgs set claim='claimed' where claim is null")
+        # prices that pre-date the price_updated column get a date (some deliberately old, so the stale-price notice is visible)
+        con.execute("update courses set price_updated=case when id % 5 = 0 then '2026-03-12' else '2026-11-03' end where price_type='fixed' and price_updated is null")
+
+def parse_records(text):
+    try: data = json.loads(text)
+    except ValueError as e: return [], [f'The file is not valid JSON ({e}).']
+    if isinstance(data, dict): data = data.get('providers', [data])
+    if not isinstance(data, list): return [], ['Expected a list of provider records.']
+    ok, errs = [], []
+    for i, r in enumerate(data, 1):
+        r = r if isinstance(r, dict) else {}; p = r.get('provider') if isinstance(r.get('provider'), dict) else {}
+        name = str(p.get('name') or '').strip(); who = name or f'Record {i}'
+        if not name: errs.append(f'Record {i}: provider name is missing.'); continue
+        if not str(r.get('source_url') or '').startswith(('http://', 'https://')): errs.append(f'{who}: source_url (the page the data came from) is required.'); continue
+        try: dt.date.fromisoformat(str(r.get('collected_on') or '')[:10])
+        except ValueError: errs.append(f'{who}: collected_on must be a date such as 2026-12-01.'); continue
+        if not isinstance(r.get('courses'), list) or not r['courses']: errs.append(f'{who}: at least one programme is required.'); continue
+        ok.append(r)
+    return ok, errs
+
+def import_records(text):
+    """Load scanned records into the review queue. Nothing here is public until an admin approves it."""
+    ok, errs = parse_records(text); n = 0
+    for r in ok:
+        name = r['provider']['name'].strip()
+        if q('select 1 from orgs where lower(name)=lower(?)', (name,), one=True): errs.append(f'{name}: a provider with this name is already listed; skipped.'); continue
+        if q("select 1 from staging where lower(org_name)=lower(?) and status='pending'", (name,), one=True): errs.append(f'{name}: already waiting in the review queue; skipped.'); continue
+        sid = x('insert into staging(org_name,payload,source_url,collected_on,imported_at) values(?,?,?,?,?)', (name, json.dumps(r), r['source_url'], str(r['collected_on'])[:10], now()))
+        audit('staging_imported', f'staging:{sid}', name); n += 1
+    return n, errs
+
+def approve_staging(sid, form=None, actor='system'):
+    """Publish one reviewed record as an UNCLAIMED listing. `form` carries the admin's corrections; None takes the file as it is."""
+    s = q('select * from staging where id=?', (sid,), one=True)
+    if not s or s['status'] != 'pending': return False, 'That record is no longer waiting for review.'
+    r = json.loads(s['payload']); p = r['provider']; f = form if form else {}; cats = {k['name'].lower(): k['id'] for k in q('select * from categories')}
+    if q('select 1 from orgs where lower(name)=lower(?)', (p['name'].strip(),), one=True): return False, 'A provider with this name is already listed.'
+    org_prov = p.get('province') if p.get('province') in PROVINCES else ''
+    rows = []
+    for i, c in enumerate(r['courses']):
+        if form and not f.get(f'c{i}_include'): continue
+        title = str(f.get(f'c{i}_title', c.get('title')) or '').strip()[:120]
+        cat = num(f.get(f'c{i}_cat')) if f.get(f'c{i}_cat') is not None else cats.get(str(c.get('category', '')).lower())
+        days = num(f.get(f'c{i}_days', c.get('days'))); price = num(f.get(f'c{i}_price', c.get('price'))); upd = str(f.get(f'c{i}_updated', c.get('price_updated')) or '')[:10]
+        unit = f.get(f'c{i}_unit', c.get('price_unit')); unit = unit if unit in ('learner', 'cohort') else 'learner'
+        label = title or f'programme {i + 1}'
+        if not title or not days or days < 1 or cat not in cats.values(): return False, f'“{label}”: a title, a duration in days and a category are required.'
+        if price and price > 0:
+            try: dt.date.fromisoformat(upd)
+            except ValueError: return False, f'“{label}”: a price needs a “price last updated” date. Add the date from the source page, or clear the price to show Request Quote.'
+        else: price = None; upd = None
+        prov = f.get(f'c{i}_prov', c.get('province') or org_prov); prov = prov if prov in PROVINCES else ''
+        city = str(f.get(f'c{i}_city', c.get('city') or p.get('city')) or '')[:60].strip()
+        if not prov or not city: return False, f'“{label}”: a city and a province (Gauteng, Western Cape or KwaZulu-Natal) are required. They were not stated in the source, so please add them.'
+        mode = f.get(f'c{i}_mode', c.get('mode'))
+        cap = num(f.get(f'c{i}_cap', c.get('capacity')))
+        if not cap or cap < 1: return False, f'“{label}”: enter a maximum group size. The source did not state one.'
+        if mode not in ('onsite', 'blended', 'online'): return False, f'“{label}”: choose a delivery mode. The source did not state one.'
+        starts = str(c.get('starts') or '')[:10]
+        try: dt.date.fromisoformat(starts)
+        except ValueError: starts = None
+        rows.append((cat, title, str(c.get('summary') or '')[:400], str(c.get('outcomes') or '')[:400], days, mode,
+                     city, prov, cap, 'fixed' if price else 'quote', price, unit, starts, upd, str(c.get('source_url') or s['source_url'])))
+    if not rows: return False, 'Select at least one programme to publish.'
+    acc = p.get('accreditation') if isinstance(p.get('accreditation'), dict) else {}; acc_txt = ' '.join(x_ for x_ in (acc.get('body'), acc.get('ref')) if x_).strip()
+    org_city = str(p.get('city') or rows[0][6])[:60]; org_prov = org_prov or rows[0][7]
+    oid = x("insert into orgs(name,type,city,province,status,email,kind,claim,source_url,collected_on,accreditation) values(?,?,?,?,'approved','','provider','unclaimed',?,?,?)",
+            (p['name'].strip()[:120], p.get('type') if p.get('type') in PTYPES else 'private', org_city, org_prov, s['source_url'], s['collected_on'], acc_txt))
+    if acc_txt:   # recorded as the provider's own claim: it displays as "Unverified claim" until an admin checks it
+        x("insert into credentials(org_id,course_id,kind,authority,scope,status) values(?,?,?,?,?,'unverified')", (oid, None, 'provider_accreditation', str(acc.get('body') or 'Not stated')[:120], f'Stated on public source: {acc_txt}'[:200]))
+    for v in rows:
+        x("insert into courses(org_id,cat_id,title,summary,outcomes,days,mode,city,province,capacity,price_type,price,price_unit,status,starts,price_updated,source_url,collected_on) values(?,?,?,?,?,?,?,?,?,?,?,?,?,'listed',?,?,?,?)",
+          (oid,) + v[:12] + (v[12], v[13], v[14], s['collected_on']))
+    x("update staging set status='approved', org_id=?, decided_by=?, decided_at=? where id=?", (oid, actor, now(), sid))
+    audit('staging_approved', f'staging:{sid}', f"org:{oid}; {len(rows)} programme(s) published as unclaimed")
+    return True, f"Published {p['name'].strip()} with {len(rows)} programme(s) as an unclaimed listing."
+
+@app.post('/admin/import')
+@need('admin')
+def a_import():
+    text = ''
+    up = request.files.get('file')
+    if up and up.filename: text = up.read(2_000_000).decode('utf-8', 'replace')
+    if not text.strip(): text = request.form.get('json', '')
+    if not text.strip(): flash('Choose a JSON file or paste its contents.', 'err'); return redirect('/admin#import')
+    n, errs = import_records(text)
+    if n: flash(f'{n} record(s) added to the review queue.', 'ok')
+    for e in errs[:6]: flash(e, 'err')
+    return redirect('/admin#import')
+@app.post('/admin/staging/<int:sid>')
+@need('admin')
+def a_staging(sid):
+    if request.form.get('do') == 'approve': ok, msg = approve_staging(sid, request.form, session['email']); flash(msg, 'ok' if ok else 'err')
+    elif request.form.get('do') == 'reject':
+        x("update staging set status='rejected', decided_by=?, decided_at=?, note=? where id=? and status='pending'", (session['email'], now(), request.form.get('note', '')[:200], sid))
+        audit('staging_rejected', f'staging:{sid}', request.form.get('note', '')[:200]); flash('Record rejected. Nothing was published.', 'ok')
+    else: abort(400)
+    return redirect('/admin#import')
+
+@app.route('/providers/<int:oid>/claim', methods=['GET', 'POST'])
+@need('provider')
+def claim(oid):
+    o = q("select * from orgs where id=? and kind='provider' and status='approved' and claim='unclaimed'", (oid,), one=True)
+    if not o: abort(404)
+    has_courses = q('select count(*) from courses where org_id=?', (session['org'],), one=True)[0] > 0
+    pend = q("select * from claims where org_id=? and user_id=? and status='pending'", (oid, session['uid']), one=True)
+    if request.method == 'POST' and not has_courses and not pend:
+        ev = request.form.get('evidence', '').strip()
+        if len(ev) < 20: flash('Tell us how we can confirm you represent this provider: your role, a work email at the provider’s domain or a phone number we can call.', 'err'); return render_template('claim.html', o=o, pend=None, blocked=False, ev=ev), 400
+        kid = x('insert into claims(org_id,user_id,evidence,requested_at) values(?,?,?,?)', (oid, session['uid'], ev[:800], now()))
+        audit('claim_requested', f'org:{oid}', f'claim:{kid}'); mail(session['email'], 'We received your claim request', f'An administrator will confirm that you represent {o["name"]} and then enable editing.')
+        flash('Claim request sent. An administrator will confirm it before you can edit this profile.', 'ok'); return redirect(url_for('provider_page', oid=oid))
+    return render_template('claim.html', o=o, pend=pend, blocked=has_courses, ev='')
+@app.post('/admin/claim/<int:kid>')
+@need('admin')
+def a_claim(kid):
+    cl = q('select cl.*,u.email from claims cl join users u on u.id=cl.user_id where cl.id=?', (kid,), one=True)
+    if not cl or cl['status'] != 'pending' or request.form.get('do') not in ('approve', 'reject'): abort(400)
+    if request.form['do'] == 'approve':
+        if not q("select 1 from orgs where id=? and claim='unclaimed'", (cl['org_id'],), one=True): flash('That profile has already been claimed.', 'err'); return redirect('/admin#import')
+        old = q('select org_id from users where id=?', (cl['user_id'],), one=True)['org_id']
+        x('update users set org_id=? where id=?', (cl['org_id'], cl['user_id']))
+        x("update orgs set claim='claimed', email=? where id=?", (cl['email'], cl['org_id']))
+        x("update orgs set status='closed' where id=? and status='pending' and not exists(select 1 from courses where org_id=?)", (old, old))
+        x("update claims set status='approved', decided_at=?, decided_by=? where id=?", (now(), session['email'], kid))
+        x("update claims set status='rejected', decided_at=?, decided_by=? where org_id=? and status='pending'", (now(), session['email'], cl['org_id']))
+        held = q('select count(*) from enquiries e join courses c on c.id=e.course_id where c.org_id=? and e.consent_at is not null', (cl['org_id'],), one=True)[0]
+        audit('claim_approved', f"org:{cl['org_id']}", f"claim:{kid}; {cl['email']}"); mail(cl['email'], 'Your claim was approved', f'You can now update your profile and programmes. {held} enquiry(ies) are waiting in your dashboard.')
+        flash('Claim approved. The provider can now edit this profile.', 'ok')
+    else:
+        x("update claims set status='rejected', decided_at=?, decided_by=? where id=?", (now(), session['email'], kid)); audit('claim_rejected', f"org:{cl['org_id']}", f'claim:{kid}'); flash('Claim rejected.', 'ok')
+    return redirect('/admin#import')
+
+def load_sample():   # demo catalogue: one scanned provider is published (unclaimed); the others wait in the review queue
+    path = os.path.join(BASE, 'sample_data', 'providers_scan.json')
+    if not os.path.exists(path): return
+    with app.test_request_context():
+        import_records(open(path, encoding='utf-8').read())
+        first = q("select id from staging where org_name='Kgotla Skills Hub'", one=True)
+        if first: approve_staging(first['id'], None, 'system')
+
 def ensure_database():
     with sqlite3.connect(DB) as con:
         tables = {
@@ -448,13 +620,12 @@ def ensure_database():
 
     if not tables:
         print("Empty database detected. Creating schema and demo data...")
-        seed_db(DB, CONSENT)
+        seed_db(DB, CONSENT); migrate(); load_sample()
     elif not required_tables.issubset(tables):
         missing = required_tables - tables
         raise RuntimeError(f"Database is missing tables: {missing}")
-    else:   # older demo databases: add the intake-date column
-        with sqlite3.connect(DB) as con:
-            if 'starts' not in {r[1] for r in con.execute('pragma table_info(courses)')}: con.execute('alter table courses add column starts text')
+    else:   # older databases: add the newer columns and tables
+        migrate()
 
     print("Database initialisation complete.")
 

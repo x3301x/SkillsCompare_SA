@@ -13,7 +13,7 @@
   {{ tile('Enquiries', enq, wd ~ ' withdrawn' if wd else '') }}
   {{ tile('Response rate', ((100 * resp / enq)|round|int if enq else 0) ~ '%', 'contacted, quoted or closed') }}
 </div>
-<nav class="dash-nav" aria-label="On this page"><a href="#funnel">Funnel</a><a href="#providers">Providers</a><a href="#listings">Listings</a><a href="#credentials">Credential review</a><a href="#categories">Categories</a><a href="#audit">Audit trail</a><a href="#outbox">Outbox</a></nav>
+<nav class="dash-nav" aria-label="On this page"><a href="#funnel">Funnel</a><a href="#providers">Providers</a><a href="#listings">Listings</a><a href="#import">Imports and claims</a><a href="#credentials">Credential review</a><a href="#categories">Categories</a><a href="#audit">Audit trail</a><a href="#outbox">Outbox</a></nav>
 
 <section id="funnel" class="dsec" aria-labelledby="funnel-h">
   <h2 id="funnel-h">Funnel, anonymised</h2>
@@ -60,6 +60,63 @@
   </details>
 </section>
 
+<section id="import" class="dsec" aria-labelledby="imp-h">
+  <h2 id="imp-h">Public-source imports and claims</h2>
+  <p class="lede">Records gathered from public accreditation lists and provider websites wait here. Nothing is public until you approve it, and every price should be checked against its source page first.</p>
+  <form method="post" action="{{ url_for('a_import') }}" enctype="multipart/form-data" class="panel">{{ csrf() }}
+    <label for="imp-file">Import file (JSON)</label>
+    <input id="imp-file" type="file" name="file" accept=".json,application/json">
+    <label for="imp-text">Or paste the JSON</label>
+    <textarea id="imp-text" name="json" rows="3" spellcheck="false"></textarea>
+    <span class="hint">Each record needs a source URL, the date it was collected and at least one programme. See sample_data/providers_scan.json. Command line: python import_providers.py file.json</span>
+    <p><button class="btn" type="submit">Add to review queue</button></p>
+  </form>
+
+  <h3>Review queue <span class="mono mut">({{ stg|length }})</span></h3>
+  {% for s in stg %}
+  <details class="rev" {% if loop.first %}open{% endif %}>
+    <summary><span class="rev__who"><strong>{{ s.org_name }}</strong><span class="mut">{{ s.d.provider.city }}{% if s.d.provider.province %}, {{ s.d.provider.province }}{% endif %} · {{ s.d.courses|length }} programme{{ '' if s.d.courses|length == 1 else 's' }} · collected {{ s.collected_on|fmtdate }}</span></span><span class="b pending">Awaiting review</span></summary>
+    <form method="post" action="{{ url_for('a_staging', sid=s.id) }}">{{ csrf() }}
+      <p>Source: <a href="{{ s.source_url }}" target="_blank" rel="noopener nofollow">{{ s.source_url }}</a><span class="vh"> (opens in a new tab)</span>
+        {% if s.d.provider.accreditation %}<br>Accreditation stated by the provider: <strong>{{ s.d.provider.accreditation.body }} {{ s.d.provider.accreditation.ref }}</strong>. It will be listed as an <em>unverified claim</em> until you check it under Credential review.{% endif %}</p>
+      {% for c in s.d.courses %}{% set i = loop.index0 %}{% set pre = 's' ~ s.id ~ 'c' ~ i %}
+      <fieldset class="fs"><legend>Programme {{ loop.index }}</legend>
+        <label class="chk" for="{{ pre }}-inc"><input id="{{ pre }}-inc" type="checkbox" name="c{{ i }}_include" checked> Publish this programme</label>
+        {% if c.notes %}<p class="srcnote"><span class="srcnote__tag">Scanner notes</span> {{ c.notes }}</p>{% endif %}
+        <div class="form-grid cols-2">
+          <div><label for="{{ pre }}-t">Title</label><input id="{{ pre }}-t" name="c{{ i }}_title" value="{{ c.title }}"></div>
+          <div><label for="{{ pre }}-k">Category</label><select id="{{ pre }}-k" name="c{{ i }}_cat">
+            <option value="">Choose a category{% if c.category %} (file says “{{ c.category }}”){% endif %}</option>
+            {% for k in cats %}<option value="{{ k.id }}" {{ 'selected' if k.name|lower == (c.category or '')|lower }}>{{ k.name }}</option>{% endfor %}</select></div>
+          <div><label for="{{ pre }}-x">Maximum group size<span class="hint">Required. Leave blank only if the source states none, then find out.</span></label><input id="{{ pre }}-x" type="number" min="1" name="c{{ i }}_cap" value="{{ c.capacity or '' }}"></div>
+          <div><label for="{{ pre }}-d">Duration (days)</label><input id="{{ pre }}-d" type="number" min="1" name="c{{ i }}_days" value="{{ c.days or '' }}"></div>
+          <div><label for="{{ pre }}-p">Price (R), blank for Request Quote</label><input id="{{ pre }}-p" type="number" min="0" name="c{{ i }}_price" value="{{ c.price or '' }}"></div>
+          <div><label for="{{ pre }}-u">Price basis</label><select id="{{ pre }}-u" name="c{{ i }}_unit"><option value="learner" {{ 'selected' if c.price_unit != 'cohort' }}>per learner</option><option value="cohort" {{ 'selected' if c.price_unit == 'cohort' }}>per cohort</option></select></div>
+          <div><label for="{{ pre }}-m">Delivery mode</label><select id="{{ pre }}-m" name="c{{ i }}_mode"><option value="">Choose{% if not c.mode %} (not stated in source){% endif %}</option>{% for m in ['onsite','blended','online'] %}<option value="{{ m }}" {{ 'selected' if c.mode == m }}>{{ m|capitalize }}</option>{% endfor %}</select></div>
+          <div><label for="{{ pre }}-c">City</label><input id="{{ pre }}-c" name="c{{ i }}_city" value="{{ c.city or s.d.provider.city or '' }}"></div>
+          <div><label for="{{ pre }}-v">Province</label><select id="{{ pre }}-v" name="c{{ i }}_prov"><option value="">Choose</option>{% for v in provinces %}<option {{ 'selected' if (c.province or s.d.provider.province) == v }}>{{ v }}</option>{% endfor %}</select></div>
+          <div><label for="{{ pre }}-w">Price last updated<span class="hint">Date the price was seen on the source page. Required with a price.</span></label><input id="{{ pre }}-w" type="date" name="c{{ i }}_updated" value="{{ c.price_updated or '' }}"></div>
+        </div>
+      </fieldset>
+      {% endfor %}
+      <div class="rowform" style="margin-top:var(--s-4)">
+        <button class="btn" type="submit" name="do" value="approve">Approve and publish as unclaimed</button>
+        <label class="vh" for="n{{ s.id }}">Reason for rejecting (optional)</label><input id="n{{ s.id }}" name="note" placeholder="Reason for rejecting (optional)">
+        <button class="btn sec" type="submit" name="do" value="reject">Reject</button>
+      </div>
+    </form>
+  </details>
+  {% else %}<p class="mut">Nothing is waiting for review.</p>{% endfor %}
+
+  <h3>Profile claims <span class="mono mut">({{ claimq|length }})</span></h3>
+  {% for k in claimq %}
+  <form method="post" action="{{ url_for('a_claim', kid=k.id) }}" class="qrow">{{ csrf() }}
+    <div><strong>{{ k.org }}</strong><br><span class="mut">Requested by {{ k.email }} · {{ k.requested_at }}</span><br>{{ k.evidence }}</div>
+    <div class="rowform"><button class="btn sm" type="submit" name="do" value="approve">Approve claim</button><button class="btn sec sm" type="submit" name="do" value="reject">Reject</button></div>
+  </form>
+  {% else %}<p class="mut">No claim requests.</p>{% endfor %}
+</section>
+
 <section id="credentials" class="dsec" aria-labelledby="cr-h">
   <h2 id="cr-h">Credential review</h2>
   <p class="note"><strong>“Verified” needs three recorded facts:</strong> the issuing authority, the method of checking, and the date checked. Without all three the system refuses to save it. Every change is written to the audit trail. A provider’s upload alone is never proof.</p>
@@ -99,7 +156,7 @@
 </section>
 
 <section id="outbox" class="dsec" aria-labelledby="ob-h">
-  <h2 id="ob-h">Email outbox (stub)</h2>
+  <h2 id="ob-h">Notification outbox</h2>
   <p class="mut">Nothing is sent. Addresses are masked, and no message carries contact details.</p>
   <ul class="plain notes">{% for m in mails %}<li><span class="mono mut">{{ m.at }}</span> → {{ m.to_email|mask }}: <strong>{{ m.subject }}</strong></li>{% endfor %}</ul>
 </section>

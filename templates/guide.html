@@ -16,7 +16,7 @@
 
 <div class="guide">
   <nav class="gtoc" aria-label="On this page"><p class="label-caps">On this page</p>
-    <ol><li><a href="#start">Start here</a></li><li><a href="#accounts">Demo accounts</a></li><li><a href="#journey">Guided demo: the sample journey</a></li><li><a href="#roles">What each role can do</a></li><li><a href="#credential-states">What the credential marks mean</a></li><li><a href="#scope">Included and excluded</a></li><li><a href="#map">Tender requirements map</a></li><li><a href="#tech">How it is built</a></li></ol></nav>
+    <ol><li><a href="#start">Start here</a></li><li><a href="#accounts">Demo accounts</a></li><li><a href="#journey">Guided demo: the sample journey</a></li><li><a href="#roles">What each role can do</a></li><li><a href="#credential-states">What the credential marks mean</a></li><li><a href="#public-sources">Public-source listings</a></li><li><a href="#scope">Included and excluded</a></li><li><a href="#map">Tender requirements map</a></li><li><a href="#tech">How it is built</a></li></ol></nav>
 
   <div class="guide__main">
     <section id="start" class="dsec" aria-labelledby="start-h">
@@ -116,6 +116,17 @@
         <li>{{ seal({'state': 'none', 'label': 'Non-accredited short course', 'kind': 'No accreditation claimed'}) }}<p>The provider makes no accreditation claim, and we show that plainly.</p></li>
       </ul>
       <p>Four <strong>kinds</strong> of recognition are kept apart: <em>provider accreditation</em> (the organisation), <em>programme accreditation</em> (one specific qualification), <em>institutional status</em> (a university or college registration) and <em>professional recognition</em> (a professional body). A provider upload never counts as proof.</p>
+    </section>
+
+    <section id="public-sources" class="dsec" aria-labelledby="ps-h">
+      <h2 id="ps-h">Listings compiled from public sources</h2>
+      <p>Besides providers who register themselves, the catalogue can include providers compiled from public accreditation lists and their own websites. These listings are handled with extra care.</p>
+      <ol class="gsteps">
+        <li class="gstep"><div><h3>Import goes to a review queue, not the public site</h3><p>An administrator loads a file of scanned records (or runs <span class="mono">python import_providers.py</span>). Each record carries its source page and the date it was collected. <a href="{{ url_for('login') }}">Log in as the admin</a> and open <a href="/admin#import">Imports and claims</a> to see two records waiting.</p></div></li>
+        <li class="gstep"><div><h3>The administrator checks and corrects before publishing</h3><p>Prices must carry the date they were seen on the source page, or be cleared to show Request Quote. Stated accreditation is saved as an <em>unverified claim</em>; it can only become Verified through the credential check.</p></div></li>
+        <li class="gstep"><div><h3>Published listings are labelled</h3><p>Search for <a href="/search?q=project+management">project management</a> and look for <strong>Kgotla Skills Hub</strong>. It shows “Unclaimed listing”, the collection date and a link to the source. Every published price shows when it was last updated, and a price older than six months is flagged as possibly out of date.</p></div></li>
+        <li class="gstep"><div><h3>Providers can claim their profile</h3><p>A provider account with no programmes can request to claim a listing. An administrator confirms the request; only then can the provider correct details and receive enquiries. Enquiries sent before a claim are held and the employer is told so, in the consent text, before sending.</p></div></li>
+      </ol>
     </section>
 
     <section id="scope" class="dsec" aria-labelledby="sc-h">

@@ -1,0 +1,51 @@
+{
+  "about": "Example output of the provider-scanning step. Every record needs a source_url and the collected_on date. Prices are optional; a price must carry the date it was last seen.",
+  "providers": [
+    {
+      "source_url": "https://kgotlaskills.example/courses",
+      "collected_on": "2026-11-26",
+      "provider": {"name": "Kgotla Skills Hub", "type": "private", "city": "Pretoria", "province": "Gauteng",
+                   "accreditation": {"body": "QCTO", "ref": "QCTO-ACC-2291"}},
+      "courses": [
+        {"title": "Project Management Essentials", "category": "Project management", "days": 4, "mode": "onsite", "capacity": 18,
+         "summary": "Four days covering scope, schedule, budget and risk for first-time project leads.",
+         "outcomes": "Draft a project plan; track progress; report to sponsors.",
+         "price": 6800, "price_unit": "learner", "price_updated": "2026-11-18", "starts": "2027-02-09",
+         "source_url": "https://kgotlaskills.example/courses/project-management-essentials"},
+        {"title": "Agile Delivery Workshop", "category": "Project management", "days": 2, "mode": "blended", "capacity": 25,
+         "summary": "Two-day introduction to agile delivery for teams.", "outcomes": "Run sprints; manage a backlog."}
+      ]
+    },
+    {
+      "source_url": "https://drakensbergsafety.example/training",
+      "collected_on": "2026-11-24",
+      "provider": {"name": "Drakensberg Safety Institute", "type": "private", "city": "Durban", "province": "KwaZulu-Natal",
+                   "accreditation": {"body": "MERSETA", "ref": "MERSETA-ACC-5530"}},
+      "courses": [
+        {"title": "Working at Heights", "category": "Occupational health & safety", "days": 2, "mode": "onsite", "capacity": 16,
+         "summary": "Fall-protection practice for site teams.", "outcomes": "Inspect harnesses; set anchor points; rescue basics.",
+         "price": 1950, "price_unit": "learner", "price_updated": "2026-09-30"},
+        {"title": "First Aid Level 1", "category": "Occupational health & safety", "days": 2, "mode": "onsite", "capacity": 20,
+         "summary": "Workplace first aid.", "outcomes": "Respond to common workplace injuries."}
+      ]
+    },
+    {
+      "source_url": "https://capedigital.example/programmes",
+      "collected_on": "2026-11-27",
+      "provider": {"name": "Cape Digital Academy", "type": "private", "city": "Cape Town", "province": "Western Cape"},
+      "courses": [
+        {"title": "Excel for Reporting", "category": "IT, AI & digital skills", "days": 3, "mode": "online", "capacity": 30,
+         "summary": "Dashboards and reports in Excel.", "outcomes": "Build pivot reports; automate recurring summaries.",
+         "price": 3400, "price_unit": "learner"},
+        {"title": "Data Analysis Foundations", "category": "Data science", "days": 5, "mode": "blended", "capacity": 20,
+         "summary": "Entry-level data analysis.", "outcomes": "Clean data; chart trends."}
+      ]
+    },
+    {
+      "source_url": "https://highveld.example/about",
+      "collected_on": "2026-11-20",
+      "provider": {"name": "Highveld Project Academy", "type": "private", "city": "Johannesburg", "province": "Gauteng"},
+      "courses": [{"title": "Duplicate of an existing provider", "category": "Project management", "days": 1}]
+    }
+  ]
+}

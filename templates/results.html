@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import seals, price, icon %}
+{% from '_macros.html' import seals, price, icon, source_tag %}
 {% block title %}Search results · SkillsCompare SA{% endblock %}
 
 {#- Active filters, collected once so the chips, the count badge and the empty state agree. -#}
@@ -82,6 +82,7 @@
           <p class="rc__ref mono">{{ '%02d'|format(loop.index) }}</p>
           <h3 class="rc__title"><a href="{{ url_for('course', cid=c.id, learners=n or None) }}">{{ c.title }}</a></h3>
           <p class="rc__org"><a href="{{ url_for('provider_page', oid=c.org_id) }}">{{ c.org }}</a> <span class="rc__type">{{ c.otype|ptype }}</span></p>
+          {{ source_tag(c) }}
           {{ seals(c.creds) }}
           <dl class="facts">
             <div><dt>Duration</dt><dd>{{ c.days }} day{{ '' if c.days == 1 else 's' }}</dd></div>

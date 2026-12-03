@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import seals, seal, price, icon %}
+{% from '_macros.html' import seals, seal, price, icon, source_tag %}
 {% block title %}{{ c.title }} · {{ c.org }} · SkillsCompare SA{% endblock %}
 {% block c %}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('search') }}">Search</a> <span aria-hidden="true">/</span> {{ c.cat }}</nav>
@@ -7,6 +7,7 @@
   <p class="eyebrow">{{ c.cat }}</p>
   <h1>{{ c.title }}</h1>
   <p class="cp-org"><a href="{{ url_for('provider_page', oid=c.org_id) }}">{{ c.org }}</a> <span class="rc__type">{{ c.otype|ptype }}</span></p>
+  {{ source_tag(c, true) }}
   {{ seals(cs, true) }}
 </header>
 <div class="cp">

@@ -20,6 +20,8 @@
 </div>
 <nav class="dash-nav" aria-label="On this page"><a href="#leads">Leads</a><a href="#courses">Courses</a><a href="#add">Add a course</a><a href="#credentials">Credentials</a><a href="#notices">Notifications</a></nav>
 
+{% if claims %}<section id="claims" class="dsec" aria-labelledby="claims-h"><h2 id="claims-h">Profile claims</h2>
+  <ul class="plain">{% for k in claims %}<li><strong>{{ k.org }}</strong> · requested {{ k.requested_at }} · <span class="b {{ 'approved' if k.status == 'approved' else 'pending' if k.status == 'pending' else 'rejected' }}">{{ 'Approved' if k.status == 'approved' else 'Awaiting admin check' if k.status == 'pending' else 'Not approved' }}</span></li>{% endfor %}</ul></section>{% endif %}
 <section id="leads" aria-labelledby="leads-h" class="dsec">
   <h2 id="leads-h">Leads</h2>
   <p class="mut">Contact details appear here only for enquiries sent to your courses with the employer’s consent. If an employer withdraws consent, the enquiry disappears from this list.</p>

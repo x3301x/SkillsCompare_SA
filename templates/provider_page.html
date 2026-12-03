@@ -4,7 +4,8 @@
 {% block c %}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('search') }}">Search</a> <span aria-hidden="true">/</span> Provider</nav>
 <div class="page-head"><p class="eyebrow">Training provider</p><h1>{{ o.name }}</h1>
-  <p class="lede">{{ o.type|ptype }} · {{ o.city }}, {{ o.province }}</p></div>
+  <p class="lede">{{ o.type|ptype }} · {{ o.city }}, {{ o.province }}</p>
+  {% if o.claim == 'unclaimed' %}<p class="srcnote"><span class="srcnote__tag">Unclaimed listing</span> Compiled from public sources on {{ o.collected_on|fmtdate }}. <a href="{{ o.source_url }}" target="_blank" rel="noopener nofollow">View source<span class="vh"> (opens in a new tab)</span></a> · <a href="{{ url_for('claim', oid=o.id) }}">Are you this provider? Claim this profile</a></p>{% endif %}</div>
 <div class="detail">
   <div class="detail__main">
     <section aria-labelledby="oc-h" class="dsec">

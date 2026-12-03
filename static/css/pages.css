@@ -372,3 +372,9 @@
 @media(max-width:47.99em){.tmap tr.grp{padding:0;overflow:hidden}.tmap tr.grp th{display:block}}
 
 .extract__org.mono,.rc .mono{font-family:var(--font-text)}
+
+/* ================= Public-source listings: labels, dates, review queue ================= */
+.srcnote{margin:0 0 var(--s-3);padding:var(--s-2) var(--s-3);background:var(--white);border:1px dashed var(--line-strong);border-radius:var(--r);font-size:var(--t-sm);color:var(--ink-2);max-width:none}
+.srcnote__tag{display:inline-block;font:700 var(--t-2xs)/1.5 var(--font-text);letter-spacing:.06em;text-transform:uppercase;padding:.05rem .55rem;margin-right:var(--s-2);border-radius:999px;background:var(--paper-2);color:var(--ink)}
+.price__upd{display:block;margin-top:var(--s-1);font-size:var(--t-xs);color:var(--ink-3)}
+.price__upd.is-stale{color:var(--review);font-weight:600}

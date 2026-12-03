@@ -22,6 +22,7 @@
     <label for="email">Email <span class="req">required</span></label>
     <input id="email" name="email" type="email" autocomplete="email" required value="{{ f.email or d.email }}"{% if errs and errs.email %} aria-invalid="true" aria-describedby="email-err"{% endif %}>{{ err('email') }}
     <label for="phone">Phone <span class="req">optional</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" value="{{ f.phone }}">
+    {% if c.claim == 'unclaimed' %}<p class="note">{{ c.org }} has not yet claimed its profile on SkillsCompare SA. Your enquiry is held and shared with them only if and when they claim it. You can withdraw it at any time from My enquiries.</p>{% endif %}
     <div class="check"><input id="consent" type="checkbox" name="consent" required{% if errs and errs.consent %} aria-invalid="true" aria-describedby="consent-err"{% endif %}><label for="consent" style="margin:0;font-weight:400">{{ cs }}</label></div>
     {{ err('consent') }}
     <button class="btn" type="submit">Send enquiry</button>
