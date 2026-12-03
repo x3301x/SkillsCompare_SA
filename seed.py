@@ -11,7 +11,7 @@ create table users(id integer primary key, email text unique, pw text, role text
 create table categories(id integer primary key, name text unique);
 create table courses(id integer primary key, org_id integer references orgs(id), cat_id integer references categories(id),
   title text, summary text, outcomes text, days integer, mode text, city text, province text, capacity integer,
-  price_type text, price integer, price_unit text, status text);            -- price_type fixed|quote ; price_unit learner|cohort
+  price_type text, price integer, price_unit text, status text, starts text);   -- price_type fixed|quote ; price_unit learner|cohort ; starts = next intake date (ISO) or null
 create table credentials(id integer primary key, org_id integer, course_id integer, kind text, authority text, scope text,
   method text, checked_on text, valid_from text, expires_on text, status text, evidence text);
 create table enquiries(id integer primary key, course_id integer, user_id integer, learners integer, dates text, req_cred text,
@@ -66,10 +66,11 @@ def seed(DB, CONSENT):
     for e, role, n, o in [('employer@demo.co.za', 'employer', 'Thandi Mokoena', 16), ('provider@demo.co.za', 'provider', 'Pieter van Wyk', 1),
                           ('admin@demo.co.za', 'admin', 'Admin User', 17), ('new@demo.co.za', 'provider', 'Nomsa Dlamini', 18)]:
         con.execute('insert into users(email,pw,role,name,org_id) values(?,?,?,?,?)', (e, generate_password_hash('demo1234'), role, n, o))
-    for p, cat, t, d, m, pr, u, cap in C:
+    intakes = ['2027-01-18', '2027-02-08', '2027-02-22', '2027-03-08', '2027-04-12', '2027-05-10']   # next intake dates; every 7th course publishes none
+    for i, (p, cat, t, d, m, pr, u, cap) in enumerate(C):
         o = PROVS[p - 1]
-        con.execute('insert into courses(org_id,cat_id,title,summary,outcomes,days,mode,city,province,capacity,price_type,price,price_unit,status) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                    (p, cat, t, f'{t} delivered by {o[0]}.', OUT[cat], d, m, o[2], o[3], cap, 'quote' if pr is None else 'fixed', pr, u, 'listed'))
+        con.execute('insert into courses(org_id,cat_id,title,summary,outcomes,days,mode,city,province,capacity,price_type,price,price_unit,status,starts) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    (p, cat, t, f'{t} delivered by {o[0]}.', OUT[cat], d, m, o[2], o[3], cap, 'quote' if pr is None else 'fixed', pr, u, 'listed', None if i % 7 == 6 else intakes[i % 6]))
     ver, pend = {3, 5, 6, 7, 10, 12, 13}, {1, 2, 11}
     auth = {'qcto': 'QCTO / relevant SETA', 'university': 'DHET / CHE institutional registration', 'tvet': 'DHET public TVET college register',
             'private': 'DHET private college register', 'exec-ed': 'Claimed: international business-school body'}
@@ -94,4 +95,8 @@ def seed(DB, CONSENT):
     for _ in range(120):
         con.execute('insert into events(kind,cat_id,province,at) values(?,?,?,?)', (r.choice(['search'] * 6 + ['compare'] * 2), r.randint(1, 5), r.choice(['Gauteng'] * 6 + ['Western Cape', 'KwaZulu-Natal']), now()))
     con.execute("insert into audit(actor,action,target,detail,at) values('system','seed_data','-','fictional demo data',?)", (now(),))
+    # Audit trail for credentials seeded as verified: every 'verified' on screen has a matching recorded check
+    for n_, (kid, auth_, meth_, chk_) in enumerate(con.execute("select id,authority,method,checked_on from credentials where status='verified' order by id").fetchall()):
+        con.execute("insert into audit(actor,action,target,detail,at) values('admin@demo.co.za','credential_status',?,?,?)",
+                    (f'credential:{kid}', f'unverified -> verified; {auth_}; {meth_}; {chk_}', f'{chk_} 09:{10 + n_:02d}'))
     con.commit(); con.close()

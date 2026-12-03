@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Privacy and consent · SkillsCompare SA{% endblock %}
+{% block c %}
+<div class="page-head"><p class="eyebrow">POPIA</p><h1>Privacy and consent</h1></div>
+<div class="prose">
+<p class="note">This notice explains how SkillsCompare SA handles personal information under the Protection of Personal Information Act (POPIA).</p>
+<h2>What we collect</h2>
+<ul><li><strong>Account:</strong> your name, work email and organisation.</li><li><strong>Enquiry:</strong> the details you type into an enquiry, and the contact details you choose to share.</li><li><strong>Usage:</strong> anonymised counts of searches and comparisons. They are not linked to you.</li></ul>
+<h2>Who sees your contact details</h2>
+<p>Only the one provider you enquire with, and only because you tick the consent box on that enquiry. No other provider receives them. They are never sent by email: the provider reads them in a secure dashboard. Administrators’ reports and CSV exports contain no names, emails or phone numbers.</p>
+<h2>The consent you give</h2>
+<p>Each enquiry stores the exact consent wording, the time, and which provider it covers.</p>
+<blockquote>I consent to SkillsCompare SA sharing my name, email address and phone number (if provided) with the selected provider so they can respond to this enquiry. No other provider will receive them. I can withdraw consent by emailing privacy@skillscompare.example.</blockquote>
+<h2>Withdrawing consent</h2>
+<p>Log in as an employer and open <a href="{{ url_for('my_enquiries') }}">My enquiries</a>. “Withdraw consent” removes your contact details from the provider’s view straight away and records the withdrawal. You can also email <a href="mailto:privacy@skillscompare.example">privacy@skillscompare.example</a>.</p>
+<h2>Keeping it minimal</h2>
+<ul><li>We ask only for what a provider needs to reply.</li><li>Passwords are stored as one-way hashes.</li><li>Uploaded evidence is visible only to the provider that uploaded it and to administrators.</li><li>Audit logs record who did what to which record, so access can be reviewed.</li></ul>
+<h2>Notifications</h2>
+<p>Enquiry notifications to providers never contain your contact details. Those are shown only to the provider you select, and only while your consent stands.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import seal, seals, price, icon %}
+{% block title %}{{ o.name }} · SkillsCompare SA{% endblock %}
+{% block c %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('search') }}">Search</a> <span aria-hidden="true">/</span> Provider</nav>
+<div class="page-head"><p class="eyebrow">Training provider</p><h1>{{ o.name }}</h1>
+  <p class="lede">{{ o.type|ptype }} · {{ o.city }}, {{ o.province }}</p></div>
+<div class="detail">
+  <div class="detail__main">
+    <section aria-labelledby="oc-h" class="dsec">
+      <h2 id="oc-h">Organisation credentials</h2>
+      <p class="note">These records describe the <strong>organisation</strong>. They are not accreditation of any particular programme: check each programme’s own credential record. “Verified” appears only after an administrator has recorded the check.</p>
+      {% if org_creds %}
+      {% for k in org_creds %}<article class="crec" aria-label="{{ k.kind }}"><div>{{ seal(k) }}</div>
+        <dl class="crec__d"><div><dt>Issuing authority</dt><dd>{{ k.row.authority }}</dd></div><div><dt>Scope</dt><dd>{{ k.row.scope or 'Not stated' }}</dd></div><div><dt>Check method</dt><dd>{{ k.row.method or 'Not recorded' }}</dd></div><div><dt>Date checked</dt><dd>{{ k.row.checked_on or 'Not checked' }}</dd></div><div><dt>Expires</dt><dd>{{ k.row.expires_on or 'Not stated' }}</dd></div></dl></article>{% endfor %}
+      {% else %}<div class="crec">{{ seal({'state': 'none', 'label': 'Non-accredited short course', 'kind': 'No accreditation claimed'}) }}<p>This provider makes no organisation-level accreditation claim.</p></div>{% endif %}
+    </section>
+    <section aria-labelledby="pc-h" class="dsec">
+      <h2 id="pc-h">Programmes on SkillsCompare SA <span class="mono mut">({{ cs|length }})</span></h2>
+      <ol class="register rlist">
+        {% for c in cs %}<li class="rc"><div class="rc__main"><h3 class="rc__title"><a href="{{ url_for('course', cid=c.id, learners=n) }}">{{ c.title }}</a></h3>
+          <p class="rc__org">{{ c.cat }}</p>
+          <dl class="facts"><div><dt>Duration</dt><dd>{{ c.days }} day{{ '' if c.days == 1 else 's' }}</dd></div><div><dt>Format</dt><dd>{{ c.mode|capitalize }}</dd></div><div><dt>Location</dt><dd>{{ c.city }}</dd></div><div><dt>Capacity</dt><dd>up to {{ c.capacity }}</dd></div></dl></div>
+          <div class="rc__side">{{ price(c) }}<a class="btn sec sm" href="{{ url_for('course', cid=c.id, learners=n) }}">View programme</a></div></li>
+        {% else %}<li class="rc"><p>No live programmes.</p></li>{% endfor %}
+      </ol>
+    </section>
+  </div>
+  <aside class="detail__side"><div class="panel panel--plain"><h2 class="panel__t">About this listing</h2>
+    <ul class="plain"><li><strong>Listing plan:</strong> {{ plan }}. Plan never affects search ranking.</li><li><strong>Enquiries:</strong> sent from a programme page, with your consent, to this provider only.</li><li><strong>Not a provider:</strong> SkillsCompare SA does not deliver or sell this training.</li></ul></div></aside>
+</div>
+{% endblock %}

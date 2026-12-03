@@ -4,17 +4,16 @@
 
 {% block full %}
 {#- ============ HERO ============ -#}
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero on-dark" aria-labelledby="hero-title">
   <div class="wrap hero__grid">
     <div>
       <p class="eyebrow eyebrow--signal">Training register for South African employers</p>
       <h1 class="hero__title" id="hero-title"><span class="l1">One search.</span> <span class="l2">Multiple training providers.</span> <span class="l3">Comparable options.</span> <span class="l4">Better-informed purchasing decisions.</span></h1>
       <p class="hero__lede">Find programmes, see price, duration, format, location and capacity in the same fields, check what each credential really means, then enquire with your consent.</p>
-      <ul class="hero__facts" aria-label="What this service is and is not">
-        <li><span class="k">It is</span><span>A search, compare and enquiry service.</span></li>
-        <li><span class="k">It is not</span><span>A training provider, payment processor or LMS.</span></li>
-        <li><span class="k">Prices</span><span>Shown only where a provider supplies one. Otherwise: Request Quote.</span></li>
-        <li><span class="k">Verified</span><span>Appears only after an administrator records the check.</span></li>
+      <ul class="hero__facts" aria-label="Why use SkillsCompare SA">
+        <li><span><strong>Like-for-like comparison</strong>Price basis, duration, format, location and capacity in the same fields for every programme.</span></li>
+        <li><span><strong>Honest pricing</strong>A price appears only where a provider supplies one. Otherwise: Request Quote.</span></li>
+        <li><span><strong>Checked credentials</strong>“Verified” appears only after an administrator records the check.</span></li>
       </ul>
     </div>
 
@@ -47,6 +46,7 @@
         </div>
       </fieldset>
       <p style="margin:var(--s-5) 0 0"><button class="btn btn--block" type="submit">Search programmes {{ icon('arrow') }}</button></p>
+      <p class="sheet__sample">Not sure where to start? <a href="{{ url_for('search') }}?{{ sample_qs }}">Try an example search</a>: project management in Johannesburg, 25 learners, onsite or blended.</p>
     </form>
   </div>
 </section>
@@ -72,6 +72,7 @@
     <div class="extract">
       <div class="extract__head">
         <h3>Extract: project management · Johannesburg · 25 learners</h3>
+        <p>Priced and quote-only programmes, side by side with their credential status.</p>
       </div>
       <ul class="register">
         {% for c in sample %}
@@ -141,7 +142,7 @@
     <div>
       <p class="eyebrow">For training providers</p>
       <h2 id="prov-title">List your programmes. Receive consented enquiries.</h2>
-      <p style="color:#E6E8E4">Reach employers who are already comparing options. Basic listings are free to start in the proposed model; paid tools are to be tested with real providers.</p>
+      <p style="color:#E6E8E4">Reach employers who are already comparing options. Basic listings are free to start.</p>
       <div class="btn-row">
         <a class="btn btn--on-dark" href="{{ url_for('register', role='provider') }}">Register as a provider</a>
         <a class="btn btn--ghost" href="{{ url_for('login') }}">Provider log in</a>

@@ -1,36 +1,103 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import badges, seals, price, seal %}
+{% from '_macros.html' import seal_row, tile, course_fields, icon %}
+{% block title %}Provider dashboard · SkillsCompare SA{% endblock %}
+{% set n_new = leads|selectattr('status', 'equalto', 'new')|list|length %}
 {% block c %}
-<h1>{{o.name}}</h1>{% if o.status!='approved' %}<p class="note">Your account is <b>{{o.status}}</b>. Listings go live after admin approval.</p>{% endif %}
-<h2>Leads ({{leads|length}})</h2>
-<p class="mut">Contact details are visible here only for enquiries sent to your courses with consent.</p>
-<div class="scroll"><table><tr><th>#</th><th>Course</th><th>Learners</th><th>Contact (consented)</th><th>Status</th></tr>
-{% for l in leads %}<tr><td>{{l.id}}</td><td>{{l.title}}<br><span class="mut">{{l.dates}} · {{l.message}}</span></td><td>{{l.learners}}</td><td>{{l.contact_name}}<br>{{l.contact_email}}<br>{{l.contact_phone}}</td>
-<td><form method="post" action="/provider/lead/{{l.id}}">{{csrf()}}<select name="status" aria-label="Lead status">{% for s in ['new','contacted','quoted','closed'] %}<option {{'selected' if l.status==s}}>{{s}}</option>{% endfor %}</select> <button class="btn sm">Save</button></form>
-</td></tr>{% else %}<tr><td colspan="5">No leads yet.</td></tr>{% endfor %}</table>
+<div class="page-head">
+  <p class="eyebrow">Provider dashboard</p>
+  <h1>{{ o.name }}</h1>
+  <p class="lede">Account <span class="b {{ o.status }}">{{ o.status }}</span> · Plan <span class="b none">{{ plan }}</span> · <a href="{{ url_for('provider_page', oid=o.id) }}">View your public profile</a></p>
 </div>
-<h2>Courses</h2>
-<div class="scroll"><table><tr><th>Title</th><th>Price</th><th>Status</th></tr>{% for c in cs %}<tr><td>{{c.title}}</td><td>{{'Request Quote' if c.price_type=='quote' else 'R%d per %s'|format(c.price,c.price_unit)}}</td><td>{{c.status}}</td></tr>{% endfor %}</table>
+{% if o.status != 'approved' %}<p class="note"><strong>Your account is awaiting admin approval.</strong> You can prepare courses and upload evidence now. Nothing goes live until an administrator approves it.</p>{% endif %}
+{% if n_new %}<p class="alertbar" role="status"><strong>{{ n_new }} new enquir{{ 'y' if n_new == 1 else 'ies' }}</strong> waiting for a first reply. <a href="#leads">Go to leads</a></p>{% endif %}
+
+<div class="tiles">
+  {{ tile('Enquiries received', leads|length, 'with consent') }}
+  {{ tile('New, not yet contacted', n_new, alert=(n_new > 0)) }}
+  {{ tile('Courses live', cs|selectattr('status', 'equalto', 'listed')|list|length) }}
+  {{ tile('Awaiting approval', cs|selectattr('status', 'equalto', 'pending')|list|length) }}
+  {{ tile('Credentials under review', ck|selectattr('status', 'equalto', 'pending')|list|length) }}
 </div>
-<details><summary>Add a course</summary><form method="post" action="/provider/course" class="card">{{csrf()}}<label for="title">Title</label><input id="title" name="title" required><label for="cat">Category</label><select id="cat" name="cat">{% for c in cats %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>
-<label for="summary">Summary</label><textarea id="summary" name="summary" rows="2"></textarea><label for="outcomes">Programme outcomes</label><textarea id="outcomes" name="outcomes" rows="2"></textarea>
-<div class="grid g3"><div><label for="days">Duration (days)</label><input id="days" name="days" type="number" min="1" required></div>
-<div><label for="mode">Delivery</label><select id="mode" name="mode"><option>onsite</option><option>blended</option><option>online</option></select></div>
-<div><label for="capacity">Capacity</label><input id="capacity" name="capacity" type="number" min="1"></div>
-<div><label for="price_type">Pricing</label><select id="price_type" name="price_type"><option value="fixed">Published price</option><option value="quote">Request Quote (no price shown)</option></select></div>
-<div><label for="price">Price (R)</label><input id="price" name="price" type="number" min="1"></div>
-<div><label for="unit">Price basis</label><select id="unit" name="unit"><option value="learner">per learner</option><option value="cohort">per cohort</option></select></div>
-</div>
-<p><button class="btn">Submit for approval</button></p>
-</form>
-</details>
-<details><summary>Upload accreditation evidence</summary><form method="post" action="/provider/credential" enctype="multipart/form-data" class="card">{{csrf()}}<p class="note">Uploading evidence does not make a claim verified. An admin checks it first.</p>
-<label for="kind">Type</label><select id="kind" name="kind"><option value="provider_accreditation">Provider accreditation</option><option value="programme_accreditation">Programme accreditation</option><option value="institutional_status">Institutional status</option><option value="professional_recognition">Professional recognition</option></select>
-<label for="course_id">Applies to</label><select id="course_id" name="course_id"><option value="">Whole organisation</option>{% for c in cs %}<option value="{{c.id}}">{{c.title}}</option>{% endfor %}</select><label for="authority">Issuing authority</label><input id="authority" name="authority" required><label for="scope">Scope</label><input id="scope" name="scope">
-<div class="grid g2"><div><label for="valid_from">Valid from</label><input id="valid_from" name="valid_from" type="date"></div>
-<div><label for="expires_on">Valid until</label><input id="expires_on" name="expires_on" type="date"></div>
-</div>
-<label for="file">Document (PDF/PNG/JPG, max 5MB)</label><input id="file" name="file" type="file" required><p><button class="btn">Submit evidence</button></p>
-</form>
-</details>
-<h2>Credential records</h2>{% for k in ck %}<p><span class="b {{k.status}}">{{k.status|capitalize}}</span> {{k.kind}}: {{k.authority}}</p>{% endfor %}{% endblock %}
+<nav class="dash-nav" aria-label="On this page"><a href="#leads">Leads</a><a href="#courses">Courses</a><a href="#add">Add a course</a><a href="#credentials">Credentials</a><a href="#notices">Notifications</a></nav>
+
+<section id="leads" aria-labelledby="leads-h" class="dsec">
+  <h2 id="leads-h">Leads</h2>
+  <p class="mut">Contact details appear here only for enquiries sent to your courses with the employer’s consent. If an employer withdraws consent, the enquiry disappears from this list.</p>
+  <div class="scroll"><table class="rtable">
+    <caption class="vh">Leads for your courses</caption>
+    <thead><tr><th scope="col">Ref</th><th scope="col">Course and request</th><th scope="col">Learners</th><th scope="col">Contact (consented)</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {% for l in leads %}<tr>
+      <td data-label="Ref" class="mono">#{{ l.id }}</td>
+      <td data-label="Course and request"><strong>{{ l.title }}</strong><br><span class="mut">{{ l.dates or 'No dates given' }}{% if l.req_cred %} · needs {{ l.req_cred }}{% endif %}{% if l.budget %} · budget R{{ '{:,}'.format(l.budget) }} per learner{% endif %}</span>{% if l.message %}<br><span class="mut">“{{ l.message }}”</span>{% endif %}<br><span class="mut mono">Received {{ l.created }}</span></td>
+      <td data-label="Learners" class="mono">{{ l.learners or '–' }}</td>
+      <td data-label="Contact (consented)">{{ l.contact_name }}<br>{{ l.contact_email }}{% if l.contact_phone %}<br>{{ l.contact_phone }}{% endif %}</td>
+      <td data-label="Status"><form method="post" action="{{ url_for('lead_status', eid=l.id) }}" class="rowform">{{ csrf() }}
+        <label class="vh" for="st{{ l.id }}">Lead status for enquiry {{ l.id }}</label>
+        <select id="st{{ l.id }}" name="status">{% for s in ['new', 'contacted', 'quoted', 'closed'] %}<option {{ 'selected' if l.status == s }}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn sec sm" type="submit">Save</button></form></td>
+    </tr>{% else %}<tr><td colspan="5">No enquiries yet. They appear here when an employer enquires about one of your live courses.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section id="courses" aria-labelledby="courses-h" class="dsec">
+  <h2 id="courses-h">Your courses</h2>
+  <p class="mut">Editing a live course sends it back for approval, so a price or credential claim never changes without review.</p>
+  <div class="scroll"><table class="rtable">
+    <caption class="vh">Your courses</caption>
+    <thead><tr><th scope="col">Title</th><th scope="col">Price shown to employers</th><th scope="col">Listing</th><th scope="col">Actions</th></tr></thead>
+    <tbody>{% for c in cs %}<tr>
+      <td data-label="Title"><strong>{{ c.title }}</strong><br><span class="mut">{{ c.days }} day{{ '' if c.days == 1 else 's' }} · {{ c.mode|capitalize }} · {{ c.city }} · up to {{ c.capacity }}{% if c.starts %} · next intake <span class="mono">{{ c.starts }}</span>{% endif %}</span></td>
+      <td data-label="Price shown to employers">{% if c.price_type == 'quote' %}<span class="price price--quote"><span class="price__fig">Request Quote</span></span>{% else %}<span class="mono">R{{ '{:,}'.format(c.price) }}</span> per {{ c.price_unit }}{% endif %}</td>
+      <td data-label="Listing"><span class="b {{ c.status }}">{{ {'listed': 'Live', 'pending': 'Awaiting approval', 'hidden': 'Hidden'}.get(c.status, c.status) }}</span></td>
+      <td data-label="Actions"><div class="rowform">
+        <a class="btn sec sm" href="{{ url_for('edit_course', cid=c.id) }}">Edit<span class="vh"> {{ c.title }}</span></a>
+        {% if c.status != 'hidden' %}<form method="post" action="{{ url_for('course_status', cid=c.id) }}">{{ csrf() }}<button class="btn sec sm" name="do" value="hide" type="submit">Hide<span class="vh"> {{ c.title }}</span></button></form>
+        {% else %}<form method="post" action="{{ url_for('course_status', cid=c.id) }}">{{ csrf() }}<button class="btn sec sm" name="do" value="relist" type="submit">Resubmit<span class="vh"> {{ c.title }}</span></button></form>{% endif %}</div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="add" aria-labelledby="add-h" class="dsec">
+  <h2 id="add-h">Add a course</h2>
+  <p class="mut">New courses are reviewed by an administrator before they go live.</p>
+  <form method="post" action="{{ url_for('add_course') }}" class="eform">{{ csrf() }}
+    {{ course_fields({}, cats, provinces, o.city) }}
+    <p><button class="btn" type="submit">Submit for approval</button></p>
+  </form>
+</section>
+
+<section id="credentials" aria-labelledby="cred-h" class="dsec">
+  <h2 id="cred-h">Credentials and evidence</h2>
+  <p class="note"><strong>Uploading evidence does not make a claim verified.</strong> An administrator checks it and records the authority, method and date first. Until then it shows as “Under review”. Provider accreditation, programme accreditation, institutional status and professional recognition are recorded separately.</p>
+  <ul class="register credlist">
+    {% for k in ck %}<li>
+      <div>{{ seal_row(k) }}</div>
+      <p class="mut">{{ k.authority }}{% if k.scope %} · {{ k.scope }}{% endif %}{% if k.expires_on %} · valid until <span class="mono">{{ k.expires_on }}</span>{% endif %}{% if k.evidence %} · <a href="{{ url_for('evidence', kid=k.id) }}">view evidence</a>{% endif %}</p>
+    </li>{% else %}<li><p>No credentials on record. Your programmes show as “Non-accredited short course” until you submit evidence.</p></li>{% endfor %}
+  </ul>
+  <h3>Submit evidence</h3>
+  <form method="post" action="{{ url_for('add_cred') }}" enctype="multipart/form-data" class="eform">{{ csrf() }}
+    <fieldset class="fs"><legend>Credential</legend>
+      <div class="form-grid cols-2">
+        <div><label for="kind">Type</label><select id="kind" name="kind"><option value="provider_accreditation">Provider accreditation</option><option value="programme_accreditation">Programme accreditation</option><option value="institutional_status">Institutional status</option><option value="professional_recognition">Professional recognition</option></select></div>
+        <div><label for="course_id">Applies to</label><select id="course_id" name="course_id"><option value="">Whole organisation</option>{% for c in cs %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}</select></div>
+        <div><label for="authority">Issuing authority</label><input id="authority" name="authority" required maxlength="120"></div>
+        <div><label for="scope">Scope</label><input id="scope" name="scope" maxlength="200"></div>
+        <div><label for="valid_from">Valid from</label><input id="valid_from" name="valid_from" type="date"></div>
+        <div><label for="expires_on">Valid until</label><input id="expires_on" name="expires_on" type="date"></div>
+      </div>
+      <label for="file">Document<span class="hint">PDF, PNG or JPG, up to 5 MB</span></label><input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" required>
+    </fieldset>
+    <p><button class="btn" type="submit">Submit evidence</button></p>
+  </form>
+</section>
+
+<section id="notices" aria-labelledby="notes-h" class="dsec">
+  <h2 id="notes-h">Notifications</h2>
+  <p class="mut">Recent notifications sent to <span class="mono">{{ o.email }}</span>. Notifications never contain an employer’s contact details.</p>
+  <ul class="plain notes">{% for m in notes %}<li><span class="mono mut">{{ m.at }}</span> <strong>{{ m.subject }}</strong></li>{% else %}<li class="mut">No notifications yet.</li>{% endfor %}</ul>
+  <p class="mut">Plan: <strong>{{ plan }}</strong>. The plan changes which tools you see, never your position in search results.</p>
+</section>
+{% endblock %}

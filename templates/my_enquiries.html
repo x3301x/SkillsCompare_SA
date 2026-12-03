@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}My enquiries · SkillsCompare SA{% endblock %}
+{% block c %}
+<div class="page-head"><p class="eyebrow">Employer</p><h1>My enquiries</h1>
+  <p class="lede">Every enquiry you have sent, who received your details, and the consent you gave. You can withdraw consent at any time.</p></div>
+{% if rows %}
+<ol class="register rlist">
+  {% for e in rows %}<li class="rc">
+    <div class="rc__main">
+      <p class="rc__ref mono">#{{ e.id }} · {{ e.created }}</p>
+      <h2 class="rc__title">{{ e.title }}</h2>
+      <p class="rc__org">{{ e.org }}</p>
+      {% if e.status == 'withdrawn' %}<p><span class="b unverified">Consent withdrawn</span> The provider can no longer see your contact details.</p>
+      {% else %}<p><span class="b {{ 'verified' if e.status in ('contacted', 'quoted') else 'pending' }}">Status: {{ e.status }}</span> Shared with <strong>{{ e.org }}</strong> only: {{ e.contact_name }}, {{ e.contact_email }}{% if e.contact_phone %}, {{ e.contact_phone }}{% endif %}.</p>
+      <details><summary>Consent recorded {{ e.consent_at }}</summary><p class="mut">{{ e.consent_text }}</p></details>{% endif %}
+    </div>
+    <div class="rc__side">{% if e.status != 'withdrawn' %}
+      <form method="post" action="{{ url_for('withdraw', eid=e.id) }}">{{ csrf() }}<button class="btn sec sm" type="submit">Withdraw consent<span class="vh"> for enquiry {{ e.id }}</span></button></form>
+      <p class="mut">The provider’s access to your details ends straight away. The withdrawal is logged.</p>{% endif %}</div>
+  </li>{% endfor %}
+</ol>
+{% else %}<div class="empty"><p class="eyebrow">No enquiries yet</p><h2>You have not sent an enquiry</h2><p>Search, compare up to three programmes, then enquire. Your consent is recorded each time.</p><p><a class="btn" href="{{ url_for('search') }}">Search programmes</a></p></div>{% endif %}
+{% endblock %}

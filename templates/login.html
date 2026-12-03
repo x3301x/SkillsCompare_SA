@@ -1,6 +1,24 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import badges, seals, price, seal %}
+{% block title %}Log in · SkillsCompare SA{% endblock %}
 {% block c %}
-<h1>Log in</h1>
-<form method="post" class="card" style="max-width:420px">{{csrf()}}<label for="email">Email</label><input id="email" name="email" type="email" required><label for="password">Password</label><input id="password" name="password" type="password" required><p><button class="btn">Log in</button></p>
-</form>{% endblock %}
+<div class="auth">
+  <div class="auth__main">
+    <h1>Log in</h1>
+    {% if nxt and nxt.startswith('/enquire') %}<p class="note">Log in with an employer account to send your enquiry. An account lets the provider reply to you and gives you a reference number.</p>
+    {% elif nxt %}<p class="note">Log in to continue.</p>{% endif %}
+    <form method="post">{{ csrf() }}
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <p style="margin-top:var(--s-4)"><button class="btn" type="submit">Log in</button></p>
+      <p class="mut">New here? <a href="{{ url_for('register', role='employer', next=nxt or None) }}">Create an account</a></p>
+    </form>
+  </div>
+  <aside class="auth__demo" aria-label="Demo accounts">
+    <h2>Demo accounts</h2>
+    <p class="mut">Password for all three: <span class="mono">demo1234</span></p>
+    <ul class="demo">{% for e, r, d in [('employer@demo.co.za', 'Employer', 'Search, compare, enquire'), ('provider@demo.co.za', 'Provider', 'Courses and leads'), ('admin@demo.co.za', 'Admin', 'Approvals, verification, audit')] %}
+      <li><div><strong>{{ r }}</strong><span class="mut">{{ d }}</span><span class="mono">{{ e }}</span></div><button type="button" class="btn sec sm" data-fill-email="{{ e }}" data-fill-pass="demo1234">Fill<span class="vh"> {{ r }} credentials</span></button></li>{% endfor %}</ul>
+    <p class="mut">New: <a href="{{ url_for('guide') }}#journey">guided demo script</a></p>
+  </aside>
+</div>
+{% endblock %}

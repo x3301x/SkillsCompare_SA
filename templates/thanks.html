@@ -1,6 +1,13 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import badges, seals, price, seal %}
+{% block title %}Enquiry sent · SkillsCompare SA{% endblock %}
 {% block c %}
-<h1>Enquiry sent</h1>
-<div class="card"><p>Reference <b>#{{e.id}}</b>: {{e.title}}. Your details were shared with <b>{{e.org}}</b> only, based on your consent recorded {{e.consent_at}}. They will contact you directly.</p>
-<a class="btn" href="/">Back to search</a></div>{% endblock %}
+<div class="thx">
+  <p class="eyebrow eyebrow--signal">Enquiry sent</p>
+  <h1>Your enquiry is with {{ e.org }}</h1>
+  <p>Reference</p><p class="thx__ref" aria-label="Reference number {{ e.id }}">#{{ e.id }}</p>
+  <p>{{ e.title }}. Your details were shared with <strong>{{ e.org }}</strong> only, based on the consent you gave on {{ e.consent_at }}.</p>
+  <h2>What happens next</h2>
+  <ol class="next-steps"><li><span>{{ e.org }} sees your enquiry in their dashboard and replies to you directly.</span></li><li><span>Any quote or contract comes from them, not from SkillsCompare SA.</span></li><li><span>Quote the reference above if you need to follow up.</span></li></ol>
+  <p><a class="btn" href="{{ url_for('compare') }}">Back to your comparison</a> <a class="btn sec" href="{{ url_for('search') }}">Search more programmes</a></p>
+</div>
+{% endblock %}

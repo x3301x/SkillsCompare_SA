@@ -1,24 +1,215 @@
 {% extends 'base.html' %}
-{% block title %}How it works · SkillsCompare SA{% endblock %}
+{% from '_macros.html' import seal, icon %}
+{% block title %}How to use this system · SkillsCompare SA{% endblock %}
+
+{% macro step(who, title, link_url='', link_text='') -%}
+<li class="gstep"><div class="gstep__body"><p class="gstep__who"><span class="b {{ {'Anyone': 'none', 'Employer': 'pending', 'Provider': 'verified', 'Admin': 'unverified'}[who] }}">{{ who }}</span></p><h3>{{ title }}</h3>{{ caller() }}{% if link_url %}<p><a class="btn sec sm" href="{{ link_url }}">{{ link_text }} {{ icon('arrow') }}</a></p>{% endif %}</div></li>
+{%- endmacro %}
+{% macro acct(role, email, note) -%}
+<tr><th scope="row" data-label="Role">{{ role }}<span class="mut block">{{ note }}</span></th><td data-label="Email" class="mono">{{ email }}</td><td data-label="Password" class="mono">demo1234</td>
+<td data-label="Copy"><div class="rowform"><button class="btn sec sm" type="button" data-copy="{{ email }}" data-label="Copy email">Copy email<span class="vh"> for {{ role }}</span></button><button class="btn sec sm" type="button" data-copy="demo1234" data-label="Copy password">Copy password<span class="vh"> for {{ role }}</span></button></div></td></tr>
+{%- endmacro %}
+
 {% block c %}
-<div class="page-head"><p class="eyebrow">Help</p><h1>How SkillsCompare SA works</h1></div>
+<div class="page-head"><p class="eyebrow">Evaluator guide</p><h1>How to use this system</h1>
+  <p class="lede">A walk-through for anyone evaluating the service. No technical knowledge needed. It takes about fifteen minutes.</p></div>
 
-<h2>If you are buying training</h2>
-<ol class="steps">
-  <li><div><h3>Search</h3><p>Enter the skill you need, how many learners, where they are and whether you want onsite, blended or online delivery. Use the filters to narrow by price, duration, provider type or verified credentials.</p></div></li>
-  <li><div><h3>Read the results</h3><p>Every programme shows the same fields: price and what it is based on, duration, format, location and capacity. Open “Why this match” to see exactly which rules produced the order. Programmes without a published price show Request Quote.</p></div></li>
-  <li><div><h3>Compare up to three</h3><p>Select “Add to compare” on any result. The comparison page puts the programmes side by side and works out an estimated total for your number of learners.</p></div></li>
-  <li><div><h3>Send an enquiry</h3><p>Choose a programme, add your dates, credential requirements and budget, then give your contact details and consent. Only that provider receives them and they reply to you directly. Contracting, invoicing and payment happen between you and the provider.</p></div></li>
-</ol>
+<div class="guide">
+  <nav class="gtoc" aria-label="On this page"><p class="label-caps">On this page</p>
+    <ol><li><a href="#start">Start here</a></li><li><a href="#accounts">Demo accounts</a></li><li><a href="#journey">Guided demo: the sample journey</a></li><li><a href="#roles">What each role can do</a></li><li><a href="#credential-states">What the credential marks mean</a></li><li><a href="#scope">Included and excluded</a></li><li><a href="#map">Tender requirements map</a></li><li><a href="#tech">How it is built</a></li></ol></nav>
 
-<h2>If you are a training provider</h2>
-<ol class="steps">
-  <li><div><h3>Register</h3><p>Create a provider account with your organisation’s details. New providers are approved by an administrator before anything goes live.</p></div></li>
-  <li><div><h3>List your programmes</h3><p>Add each programme from your dashboard with its price basis, duration, format, location and capacity. New listings are reviewed before they appear in search.</p></div></li>
-  <li><div><h3>Submit accreditation evidence</h3><p>Upload proof of any accreditation you hold. It shows as “Under review” until an administrator checks it and records the authority, method and date.</p></div></li>
-  <li><div><h3>Respond to leads</h3><p>Enquiries appear in your dashboard with the learner’s requirements and the consent they gave. Update each lead’s status as you follow up.</p></div></li>
-</ol>
+  <div class="guide__main">
+    <section id="start" class="dsec" aria-labelledby="start-h">
+      <h2 id="start-h">Start here</h2>
+      <p><strong>SkillsCompare SA</strong> helps a South African employer find training, compare up to three programmes side by side, and send an enquiry to one provider, with the employer’s consent. It is a <strong>search, compare and lead service</strong>. It is not a training provider, a payment processor or a learning management system, and it takes no money.</p>
+      <p>Everything here is <strong>fictional demo data</strong>. Emails are simulated and never sent. The best way to judge it is to follow the sample journey below: a Johannesburg employer who needs project management training for 25 people.</p>
+      <p class="note"><strong>Tip:</strong> try it on a phone, or make your browser window narrow (about 375 pixels). The brief requires the whole employer journey to work on a mobile screen.</p>
+      <p><a class="btn" href="#journey">Start the guided demo {{ icon('arrow') }}</a> <a class="btn sec" href="{{ url_for('home') }}">Go to the home page</a></p>
+    </section>
 
-<h2>What the credential labels mean</h2>
-<p><strong>Verified by SkillsCompare</strong> means an administrator checked it and recorded the authority, method and date. <strong>Under review</strong> means evidence has been submitted but not yet checked. <strong>Unverified claim</strong> means the provider says it holds the credential and no check has been recorded. <strong>Non-accredited short course</strong> means no accreditation is claimed.</p>
+    <section id="accounts" class="dsec" aria-labelledby="acc-h">
+      <h2 id="acc-h">Demo accounts</h2>
+      <p>Use these to sign in. On the <a href="{{ url_for('login') }}">log-in page</a> there is also a “Fill” button next to each one. Use a private window or log out between roles.</p>
+      <div class="scroll"><table class="rtable accts">
+        <caption class="vh">Demo accounts. The password for every account is demo1234.</caption>
+        <thead><tr><th scope="col">Role</th><th scope="col">Email</th><th scope="col">Password</th><th scope="col">Copy</th></tr></thead>
+        <tbody>
+          {{ acct('Employer', 'employer@demo.co.za', 'Search, compare, enquire') }}
+          {{ acct('Provider', 'provider@demo.co.za', 'Highveld Project Academy: adds courses, sees leads') }}
+          {{ acct('Admin', 'admin@demo.co.za', 'Approves, verifies, reads the audit trail') }}
+          {{ acct('Provider, new', 'new@demo.co.za', 'Awaiting approval: shows the pending state') }}
+        </tbody>
+      </table></div>
+      <p class="mut">You can also <a href="{{ url_for('register') }}">create your own account</a>. New provider accounts wait for admin approval.</p>
+    </section>
+
+    <section id="journey" class="dsec" aria-labelledby="jr-h">
+      <h2 id="jr-h">Guided demo: the sample journey</h2>
+      <p>Follow the steps in order. Each has a link that takes you straight there, and a line on what to look for.</p>
+      <ol class="gsteps">
+        {% call step('Anyone', 'Search as a Johannesburg employer', url_for('search') ~ '?q=project+management&city=Johannesburg&learners=25&mode=onsite&mode=blended', 'Run this search') %}
+          <p>The search is already filled in: project management, Johannesburg, 25 learners, onsite or blended.</p>
+          <p class="look"><strong>Look for:</strong> five programmes. Three show a price. Two say <strong>Request Quote</strong> and show no price at all.</p>
+        {% endcall %}
+        {% call step('Anyone', 'Open “Why this match” and try the price sort', url_for('search') ~ '?q=project+management&city=Johannesburg&learners=25&mode=onsite&mode=blended&sort=price', 'See lowest published price') %}
+          <p>Under any result, “Why this match” lists the exact rules and points behind its position. Then use “Lowest published price” to re-sort.</p>
+          <p class="look"><strong>Look for:</strong> a note that price is not a measure of quality, and quote-only programmes placed last.</p>
+        {% endcall %}
+        {% call step('Anyone', 'Add three programmes to compare') %}
+          <p>On the results, press <strong>Add to compare</strong> under the first, second and fourth results. A bar at the bottom of the screen counts them. Try to add a fourth: the system allows only three.</p>
+        {% endcall %}
+        {% call step('Anyone', 'Compare side by side', url_for('compare'), 'Open the comparison') %}
+          <p class="look"><strong>Look for:</strong> price per learner or per cohort stated for each programme, an estimate for 25 learners, the lowest published figure highlighted (it is marked “Lowest published”, never “best”), a flag where a group is too small for 25 learners, and each programme’s credential mark. On a phone the table turns into one block per attribute.</p>
+        {% endcall %}
+        {% call step('Anyone', 'Check a credential record', url_for('course', cid=5, learners=25), 'Open a programme page') %}
+          <p class="look"><strong>Look for:</strong> a table with the issuing authority, scope, how it was checked, the date and the expiry. Compare it with a provider whose mark says “Unverified claim”, such as <a href="{{ url_for('course', cid=3, learners=25) }}">PM for Non-Project Managers</a>.</p>
+        {% endcall %}
+        {% call step('Employer', 'Log in and send an enquiry', url_for('login', next=url_for('enquire', cid=1, learners=25)), 'Log in as the employer') %}
+          <p>Use the employer account. You will land on an enquiry to <strong>Project Management Fundamentals</strong> (Highveld Project Academy), the provider that the demo provider account owns.</p>
+          <p class="look"><strong>Look for:</strong> an explicit consent box. Try sending <em>without</em> ticking it: the system refuses and explains why. Then tick it and send.</p>
+        {% endcall %}
+        {% call step('Employer', 'Read the acknowledgement and your enquiry record', url_for('my_enquiries'), 'Open My enquiries') %}
+          <p class="look"><strong>Look for:</strong> a reference number, who received your details, and the exact consent wording with its time. Leave the consent in place for now: the provider has to see the enquiry in the next step.</p>
+        {% endcall %}
+        {% call step('Provider', 'See the lead and add a course', url_for('login', next=url_for('provider')), 'Log in as the provider') %}
+          <p>Log out, then log in as the provider. Your new enquiry is at the top of <strong>Leads</strong>, with the contact details the employer agreed to share. Mark it “contacted”. Then add a course under <strong>Add a course</strong>: try “Request Quote”.</p>
+          <p class="look"><strong>Look for:</strong> contact details visible only here, never in email. A new course waits for approval and is not yet in search.</p>
+        {% endcall %}
+        {% call step('Admin', 'Approve the listing and verify a credential', url_for('login', next=url_for('admin')), 'Log in as the admin') %}
+          <p>Log in as the admin. Approve the new course under <strong>Listings</strong>. Then open <strong>Credential review</strong>, pick an “Unverified claim”, and try to set it to Verified without a method: the system refuses. Fill in the authority, method and date, and record it.</p>
+          <p class="look"><strong>Look for:</strong> every action in the <a href="{{ url_for('admin') }}#audit">audit trail</a> with who, what and when, and the anonymised funnel at the top.</p>
+        {% endcall %}
+        {% call step('Employer', 'Withdraw consent (optional)', url_for('my_enquiries'), 'Back to My enquiries') %}
+          <p>As the employer, press <strong>Withdraw consent</strong>. The provider can no longer see your details, and the withdrawal is recorded.</p>
+        {% endcall %}
+      </ol>
+    </section>
+
+    <section id="roles" class="dsec" aria-labelledby="roles-h">
+      <h2 id="roles-h">What each role can do</h2>
+      <div class="roles">
+        <div><h3>Employer</h3><ul>
+          <li>Search by keyword and category, then filter by city or province, price, duration, format, provider type, credential status, preferred start date and required credential. <a href="{{ url_for('search') }}">Search</a></li>
+          <li>Compare up to three programmes. <a href="{{ url_for('compare') }}">Compare</a></li>
+          <li>Read a provider’s credentials and programmes. <a href="{{ url_for('provider_page', oid=1) }}">Example provider</a></li>
+          <li>Send an enquiry with consent, and later withdraw it. <a href="{{ url_for('my_enquiries') }}">My enquiries</a></li></ul></div>
+        <div><h3>Provider</h3><ul>
+          <li>Register, then wait for approval. <a href="{{ url_for('register', role='provider') }}">Register</a></li>
+          <li>Add, edit, hide and resubmit courses, with a price or “Request Quote”, duration, format, place, capacity, outcomes and next intake. <a href="{{ url_for('provider') }}#courses">Courses</a></li>
+          <li>Upload accreditation evidence with its validity dates. <a href="{{ url_for('provider') }}#credentials">Credentials</a></li>
+          <li>See leads in a secure dashboard and track them as new, contacted, quoted or closed. <a href="{{ url_for('provider') }}#leads">Leads</a></li></ul></div>
+        <div><h3>Admin</h3><ul>
+          <li>Approve providers and moderate listings. <a href="{{ url_for('admin') }}#providers">Providers</a></li>
+          <li>Review credential evidence and record authority, scope, method, date and expiry. <a href="{{ url_for('admin') }}#credentials">Credential review</a></li>
+          <li>Manage categories. <a href="{{ url_for('admin') }}#categories">Categories</a></li>
+          <li>See searches, enquiries, response rates and provider activity, and export an anonymised CSV. <a href="{{ url_for('admin') }}#funnel">Funnel</a></li></ul></div>
+      </div>
+    </section>
+
+    <section id="credential-states" class="dsec" aria-labelledby="cs-h">
+      <h2 id="cs-h">What the credential marks mean</h2>
+      <p>Each programme shows one mark per credential. The state is written in words and drawn with a different outline, so it never depends on colour alone.</p>
+      <ul class="states">
+        <li>{{ seal({'state': 'verified', 'label': 'Verified by SkillsCompare', 'kind': 'Admin check on record', 'when': '2026-11-03'}) }}<p>An administrator checked the register or document and recorded the issuing authority, the method and the date. All three are shown on the programme page.</p></li>
+        <li>{{ seal({'state': 'pending', 'label': 'Under review', 'kind': 'Evidence submitted'}) }}<p>Evidence has been submitted and is waiting for an administrator. Treat it as unconfirmed.</p></li>
+        <li>{{ seal({'state': 'unverified', 'label': 'Unverified claim', 'kind': 'Provider-stated'}) }}<p>The provider says it holds this credential. No check has been recorded.</p></li>
+        <li>{{ seal({'state': 'none', 'label': 'Non-accredited short course', 'kind': 'No accreditation claimed'}) }}<p>The provider makes no accreditation claim, and we show that plainly.</p></li>
+      </ul>
+      <p>Four <strong>kinds</strong> of recognition are kept apart: <em>provider accreditation</em> (the organisation), <em>programme accreditation</em> (one specific qualification), <em>institutional status</em> (a university or college registration) and <em>professional recognition</em> (a professional body). A provider upload never counts as proof.</p>
+    </section>
+
+    <section id="scope" class="dsec" aria-labelledby="sc-h">
+      <h2 id="sc-h">What this release includes and excludes</h2>
+      <p class="mut">This mirrors section 10 of the tender brief.</p>
+      <div class="incl">
+        <div><h3>Included</h3><ul>
+          <li>A sample supplier catalogue ({{ n_providers }} fictional providers, {{ n_courses }} programmes)</li>
+          <li>A working search and filter interface</li>
+          <li>Side-by-side comparison of up to three programmes</li>
+          <li>Provider registration, course management and evidence upload</li>
+          <li>Consent-based enquiry routing and lead tracking</li>
+          <li>Credential verification with an audit trail</li>
+          <li>Basic admin reporting and an anonymised CSV export</li></ul></div>
+        <div><h3>Excluded</h3><ul>
+          <li>A learning management system or assessments</li>
+          <li>Learner records</li>
+          <li>Course payments</li>
+          <li>Contracting</li>
+          <li>Automated government reporting</li>
+          <li>Full corporate tender management (RFQ is planned for a later stage)</li></ul></div>
+        <div><h3>Simulated here</h3><ul>
+          <li>Email: stored and shown in an outbox, never sent</li>
+          <li>Plans: free and premium are labels only, with no billing</li>
+          <li>Sponsored placement and lead fees: not built</li>
+          <li>Hosting, backups and error monitoring: for the pilot stage</li></ul></div>
+      </div>
+    </section>
+
+    <section id="map" class="dsec" aria-labelledby="map-h">
+      <h2 id="map-h">Tender requirements map</h2>
+      <p>Each acceptance criterion and rule from the brief, and where to see it.</p>
+      <div class="scroll"><table class="rtable tmap">
+        <caption class="vh">Tender requirements and where to see them</caption>
+        <thead><tr><th scope="col">Requirement</th><th scope="col">Brief</th><th scope="col">Where to see it</th></tr></thead>
+        <tbody>
+          <tr class="grp"><th colspan="3" scope="colgroup">Acceptance criteria</th></tr>
+          <tr><td data-label="Requirement">An employer completes search → compare → enquiry on a mobile screen</td><td data-label="Brief">§10</td><td data-label="Where to see it">Journey steps 1 to 7, on a phone or a 375 px window. <a href="#journey">Guided demo</a></td></tr>
+          <tr><td data-label="Requirement">A provider adds a course and sees its lead in a secure dashboard</td><td data-label="Brief">§10</td><td data-label="Where to see it"><a href="{{ url_for('provider') }}#add">Add a course</a> and <a href="{{ url_for('provider') }}#leads">Leads</a> (log in as the provider)</td></tr>
+          <tr><td data-label="Requirement">An admin approves a listing and changes verification status, with an audit trail</td><td data-label="Brief">§10</td><td data-label="Where to see it"><a href="{{ url_for('admin') }}#listings">Listings</a>, <a href="{{ url_for('admin') }}#credentials">Credential review</a>, <a href="{{ url_for('admin') }}#audit">Audit trail</a></td></tr>
+          <tr><td data-label="Requirement">Quote-only listings are never shown with a confirmed price</td><td data-label="Brief">§10</td><td data-label="Where to see it"><a href="{{ url_for('search') }}?q=project+management&city=Johannesburg&learners=25&mode=onsite&mode=blended">Search results</a> (“Request Quote”), the comparison (“Not available until quoted”)</td></tr>
+          <tr><td data-label="Requirement">Only authorised parties can see personal contact details</td><td data-label="Brief">§10</td><td data-label="Where to see it">Only the chosen provider’s dashboard shows them. As an employer, open <a href="{{ url_for('provider') }}">/provider</a>: access is denied. <a href="{{ url_for('privacy') }}">Privacy</a>, <a href="{{ url_for('my_enquiries') }}">withdraw consent</a></td></tr>
+          <tr class="grp"><th colspan="3" scope="colgroup">Employer features</th></tr>
+          <tr><td data-label="Requirement">Search by keyword and category; filter by place, price, length, format, provider type, credential status</td><td data-label="Brief">§6</td><td data-label="Where to see it"><a href="{{ url_for('search') }}">Search</a> (Filters button on a phone)</td></tr>
+          <tr><td data-label="Requirement">Explainable, rule-based matching; separate lowest-price sort that never implies quality</td><td data-label="Brief">§6</td><td data-label="Where to see it">“Why this match” and the sort note on <a href="{{ url_for('search') }}?q=project+management&sort=price">results</a></td></tr>
+          <tr><td data-label="Requirement">Compare up to three programmes, with pricing basis (per learner or per cohort)</td><td data-label="Brief">§6</td><td data-label="Where to see it"><a href="{{ url_for('compare') }}">Compare</a></td></tr>
+          <tr><td data-label="Requirement">Verified, under review, unverified and non-accredited are clearly different; four kinds of recognition kept apart; “Verified” only after a check</td><td data-label="Brief">§6, §9</td><td data-label="Where to see it"><a href="#credential-states">Credential marks</a>, a <a href="{{ url_for('course', cid=5) }}">programme page</a>, a <a href="{{ url_for('provider_page', oid=14) }}">provider page</a></td></tr>
+          <tr><td data-label="Requirement">Enquiry with explicit consent; acknowledgement</td><td data-label="Brief">§6, §8</td><td data-label="Where to see it"><a href="{{ url_for('enquire', cid=1, learners=25) }}">Enquiry form</a> (log in as the employer)</td></tr>
+          <tr class="grp"><th colspan="3" scope="colgroup">Provider and admin features</th></tr>
+          <tr><td data-label="Requirement">Provider registers; maintains courses; enters price or “quotation required”, duration, mode, geography, capacity, outcomes</td><td data-label="Brief">§6</td><td data-label="Where to see it"><a href="{{ url_for('register', role='provider') }}">Register</a>, then <a href="{{ url_for('provider') }}#courses">Courses</a></td></tr>
+          <tr><td data-label="Requirement">Upload accreditation documents with validity dates; lead status new, contacted, quoted, closed</td><td data-label="Brief">§6</td><td data-label="Where to see it"><a href="{{ url_for('provider') }}#credentials">Credentials</a>, <a href="{{ url_for('provider') }}#leads">Leads</a></td></tr>
+          <tr><td data-label="Requirement">Admin approves providers, moderates listings, reviews evidence, manages categories, sees funnel, exports CSV</td><td data-label="Brief">§6</td><td data-label="Where to see it"><a href="{{ url_for('admin') }}">Admin dashboard</a></td></tr>
+          <tr class="grp"><th colspan="3" scope="colgroup">Other</th></tr>
+          <tr><td data-label="Requirement">Value proposition used verbatim; clearly not a provider, payment processor or LMS</td><td data-label="Brief">§1</td><td data-label="Where to see it"><a href="{{ url_for('home') }}">Home page</a> headline; banner and footer on every page</td></tr>
+          <tr><td data-label="Requirement">Published terms; POPIA-minded consent and data flows</td><td data-label="Brief">§8</td><td data-label="Where to see it"><a href="{{ url_for('terms') }}">Terms</a>, <a href="{{ url_for('privacy') }}">Privacy and consent</a></td></tr>
+          <tr><td data-label="Requirement">Reasonable mobile performance; accessible forms</td><td data-label="Brief">§8</td><td data-label="Where to see it">Every page: labelled fields, visible keyboard focus, no photographs, and fonts served from this site</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="tech" class="dsec" aria-labelledby="tech-h">
+      <h2 id="tech-h">How it is built</h2>
+      <p>For the technical members of the panel. This answers the “decisions required” in section 13 of the brief.</p>
+      <details class="more" open><summary>How price units, quotes and credentials are modelled</summary>
+        <ul>
+          <li><strong>Price.</strong> Each course has a <span class="mono">price_type</span> (<span class="mono">fixed</span> or <span class="mono">quote</span>) and a <span class="mono">price_unit</span> (<span class="mono">learner</span> or <span class="mono">cohort</span>). A quote-only course stores no price at all, so none can leak into a screen or an estimate. For a per-cohort price, the per-learner equivalent is derived from the learner count and labelled as derived.</li>
+          <li><strong>Credentials.</strong> A credential record holds the kind, issuing authority, scope, method, date checked, validity dates, status and evidence file. It is attached to the organisation or to one programme. The label shown to users is derived: it reads “Verified” only when the status is verified <em>and</em> a check date is recorded.</li>
+          <li><strong>Consent.</strong> Each enquiry stores the exact consent wording and its time. Withdrawal clears the contact details and logs the event.</li>
+          <li><strong>Analytics.</strong> Search and comparison events carry no user identity.</li>
+        </ul></details>
+      <details class="more"><summary>Safeguards for consented lead sharing and role-based access</summary>
+        <ul>
+          <li>Three roles. Every protected page checks the role on the server, and a wrong role gets “Access denied”.</li>
+          <li>A provider can open only its own leads and its own evidence files. Contact details are never sent by email.</li>
+          <li>Every change form carries a one-time token (CSRF). Passwords are stored as one-way hashes. Repeated failed log-ins are paused.</li>
+          <li>Reports and exports are anonymised. The audit trail records consent, status changes, approvals, exports and withdrawals.</li>
+        </ul></details>
+      <details class="more"><summary>Provider data-import plan</summary>
+        <ol>
+          <li><strong>Template.</strong> A spreadsheet with one row per programme: organisation, contact, type, city, province, title, category, duration, format, capacity, price type, price, price basis and next intake.</li>
+          <li><strong>Staged load.</strong> Imported providers and courses arrive as <em>pending</em>. Nothing goes live and no credential is imported as verified.</li>
+          <li><strong>Evidence.</strong> Each provider is asked for accreditation evidence. An admin checks the QCTO, DHET or CHE registers and records the result.</li>
+          <li><strong>Claim.</strong> A named user at each provider accepts an invitation and takes over the profile.</li>
+          <li><strong>Quality.</strong> Duplicates and out-of-date listings are found before approval. The pilot targets 30 to 50 providers.</li>
+        </ol></details>
+      <details class="more"><summary>Plan for a later RFQ (request for quotation) feature</summary>
+        <ul>
+          <li>An employer posts one requirement (reusing the enquiry fields) and chooses up to a few providers. Consent is recorded for each.</li>
+          <li>Providers reply with a bid that states its price basis. Bids appear in the same comparison view, so quotes become comparable too.</li>
+          <li>New records: requirement, invitation and bid, each with deadlines and audit events. Payments and contracting stay out until completion can be verified.</li>
+        </ul></details>
+      <details class="more"><summary>Planned for the pilot</summary>
+        <p>A managed PostgreSQL database with backups, hosting over HTTPS, real transactional email, error monitoring, a search engine for larger catalogues, password reset, a shared rate limiter, and a legal review of the terms and the POPIA data flows.</p></details>
+    </section>
+  </div>
+</div>
 {% endblock %}

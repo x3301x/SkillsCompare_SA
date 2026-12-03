@@ -14,6 +14,8 @@
 {% if a.maxp %}{% set _ = active.append(('Up to R' ~ a.maxp ~ ' per learner', 'maxp')) %}{% endif %}
 {% if a.maxd %}{% set _ = active.append(('Up to ' ~ a.maxd ~ ' days', 'maxd')) %}{% endif %}
 {% if a.cred == 'verified' %}{% set _ = active.append(('Verified by SkillsCompare only', 'cred')) %}{% endif %}
+{% if a.ckind %}{% set _ = active.append(('Required: checked ' ~ (a.ckind|kindlabel|lower), 'ckind')) %}{% endif %}
+{% if a.start %}{% set _ = active.append(('Start on or after ' ~ a.start, 'start')) %}{% endif %}
 
 {% block c %}
 <div class="page-head"><p class="eyebrow">Search</p><h1>Search programmes</h1></div>
@@ -43,6 +45,8 @@
           <div><label for="ptype">Provider type</label><select id="ptype" name="ptype"><option value="">Any type</option>{% for p in ['private', 'qcto', 'university', 'tvet', 'exec-ed'] %}<option value="{{ p }}" {{ 'selected' if a.ptype == p }}>{{ p|ptype }}</option>{% endfor %}</select></div>
           <div><label for="maxp">Max price per learner (R)<span class="hint">Applies to published prices only. Quote-only programmes stay in the list.</span></label><input id="maxp" name="maxp" type="number" inputmode="numeric" min="0" value="{{ a.maxp }}"></div>
           <div><label for="maxd">Max duration (days)</label><input id="maxd" name="maxd" type="number" inputmode="numeric" min="1" value="{{ a.maxd }}"></div>
+          <div><label for="start">Preferred start date<span class="hint">Programmes whose next intake is on or after this date rank higher. Others stay in the list.</span></label><input id="start" name="start" type="date" value="{{ a.start }}"></div>
+          <div><label for="ckind">Required credential<span class="hint">Only programmes with this credential <strong>checked by an admin</strong> are shown.</span></label><select id="ckind" name="ckind"><option value="">No requirement</option>{% for k, lbl in [('provider_accreditation', 'Provider accreditation'), ('programme_accreditation', 'Programme accreditation'), ('institutional_status', 'Institutional status'), ('professional_recognition', 'Professional recognition')] %}<option value="{{ k }}" {{ 'selected' if a.ckind == k }}>{{ lbl }}</option>{% endfor %}</select></div>
           <div><label for="cred">Credential status</label><select id="cred" name="cred"><option value="">Any</option><option value="verified" {{ 'selected' if a.cred == 'verified' }}>Verified by SkillsCompare only</option></select></div>
         </div>
       </div>
@@ -52,7 +56,7 @@
 
   <section class="rs__main" aria-labelledby="count">
     <div class="rs__head">
-      <h2 id="count" aria-live="polite" aria-atomic="true"><span class="mono">{{ res|length }}</span> programme{{ '' if res|length == 1 else 's' }} found</h2>
+      <h2 id="count" aria-live="polite" aria-atomic="true"><span class="mono">{{ total }}</span> programme{{ '' if total == 1 else 's' }} found</h2>
       <div class="sortbar">
         <span class="label-caps" id="sort-l">Sort by</span>
         <div class="seg" role="group" aria-labelledby="sort-l">
@@ -61,7 +65,7 @@
         </div>
       </div>
     </div>
-    <p class="note sortnote">{% if sort == 'price' %}<strong>Sorted by lowest published price.</strong> Request Quote programmes have no confirmed price and are listed last.{% else %}<strong>Best match</strong> follows your search using the rules shown under “Why this match”.{% endif %} Price is not a measure of quality or suitability.</p>
+    <p class="note sortnote">{% if sort == 'price' %}<strong>Sorted by lowest published price.</strong> Request Quote programmes have no confirmed price and are listed last.{% else %}<strong>Best match</strong> follows your search using the rules shown under “Why this match”.{% endif %} Price is not a measure of quality or suitability. <a href="{{ url_for('guide') }}#credential-states">What do the credential marks mean?</a></p>
 
     {% if active %}
     <ul class="afchips" aria-label="Active filters">
@@ -77,7 +81,7 @@
         <div class="rc__main">
           <p class="rc__ref mono">{{ '%02d'|format(loop.index) }}</p>
           <h3 class="rc__title"><a href="{{ url_for('course', cid=c.id, learners=n or None) }}">{{ c.title }}</a></h3>
-          <p class="rc__org">{{ c.org }} <span class="rc__type">{{ c.otype|ptype }}</span></p>
+          <p class="rc__org"><a href="{{ url_for('provider_page', oid=c.org_id) }}">{{ c.org }}</a> <span class="rc__type">{{ c.otype|ptype }}</span></p>
           {{ seals(c.creds) }}
           <dl class="facts">
             <div><dt>Duration</dt><dd>{{ c.days }} day{{ '' if c.days == 1 else 's' }}</dd></div>
@@ -89,7 +93,7 @@
           {% if sort != 'price' %}
           <details class="why-d"><summary>Why this match <span class="mono">· score {{ c.score }}</span></summary>
             <ul class="why">{% for w in c.why %}<li>{{ w }}</li>{% endfor %}{% for w in c.flags if not w.startswith('Max group') %}<li class="why__flag">{{ w }}</li>{% endfor %}</ul>
-            <p class="mut">Rule-based and explainable: every point comes from a listed rule. There is no sponsored placement.</p>
+            <p class="mut">Rule-based and explainable: every point comes from a listed rule. Sponsored placement does not exist.</p>
           </details>
           {% endif %}
         </div>
@@ -103,12 +107,13 @@
             {% else %}
               <form method="post" action="{{ url_for('cmp_add', cid=c.id) }}">{{ csrf() }}<button class="btn sec sm" type="submit">Add to compare</button></form>
             {% endif %}
-            <a class="btn sm" href="{{ url_for('enquire', cid=c.id) }}">Enquire</a>
+            <a class="btn sm" href="{{ url_for('enquire', cid=c.id, learners=n or None, dates=a.start or None, req_cred=(a.ckind|kindlabel if a.ckind else None)) }}">Enquire</a>
           </div>
         </div>
       </li>
       {% endfor %}
     </ol>
+    {% if shown < total %}<p class="more"><a class="btn sec" href="{{ url_for('search') }}?{{ qs(page=page + 1) }}#p{{ res[-1].id }}">Show {{ [12, total - shown]|min }} more</a><span class="mut"><span class="mono">{{ shown }}</span> of <span class="mono">{{ total }}</span> shown</span></p>{% elif total > 12 %}<p class="mut">All {{ total }} programmes are shown.</p>{% endif %}
     {% else %}
     <div class="empty">
       <p class="eyebrow">No match</p>

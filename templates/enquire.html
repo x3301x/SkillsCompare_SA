@@ -1,16 +1,45 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import badges, seals, price, seal %}
+{% from '_macros.html' import seals, price %}
+{% block title %}{% if errs %}Error: {% endif %}Enquire about {{ c.title }} · SkillsCompare SA{% endblock %}
+{% macro err(k) %}{% if errs and errs[k] %}<p class="field-error" id="{{ k }}-err">{{ errs[k] }}</p>{% endif %}{% endmacro %}
 {% block c %}
-<h1>Enquire: {{c.title}}</h1>
-<p class="mut">{{c.org}}</p>
-<form method="post" class="card">{{csrf()}}
-<div class="grid g2"><div><label for="learners">Number of learners</label><input id="learners" name="learners" type="number" min="1" value="{{f.learners}}"></div>
-<div><label for="dates">Preferred dates</label><input id="dates" name="dates" value="{{f.dates}}"></div>
-<div><label for="req_cred">Credential requirements</label><input id="req_cred" name="req_cred" value="{{f.req_cred}}" placeholder="e.g. QCTO-accredited"></div>
-<div><label for="budget">Budget per learner (R, optional)</label><input id="budget" name="budget" type="number" value="{{f.budget}}"></div>
+<div class="page-head"><p class="eyebrow">Enquire</p><h1>Send an enquiry to {{ c.org }}</h1></div>
+{% if errs %}<div class="errsum" id="errsum" role="alert" tabindex="-1"><h2>Please fix {{ errs|length }} thing{{ '' if errs|length == 1 else 's' }} before sending</h2><ul>{% for k, m in errs.items() %}<li><a href="#{{ k }}">{{ m }}</a></li>{% endfor %}</ul></div>{% endif %}
+<div class="eq">
+  <form method="post" class="eq__form" novalidate>{{ csrf() }}
+    <h2>About your need</h2>
+    <div class="form-grid cols-2">
+      <div><label for="learners">Number of learners <span class="req">optional</span></label><input id="learners" name="learners" type="number" inputmode="numeric" min="1" value="{{ f.learners }}"></div>
+      <div><label for="dates">Preferred dates <span class="req">optional</span></label><input id="dates" name="dates" value="{{ f.dates }}"></div>
+      <div><label for="req_cred">Credential requirements <span class="req">optional</span></label><input id="req_cred" name="req_cred" value="{{ f.req_cred }}" placeholder="e.g. QCTO-accredited"></div>
+      <div><label for="budget">Budget per learner, in rand <span class="req">optional</span></label><input id="budget" name="budget" type="number" inputmode="numeric" min="0" value="{{ f.budget }}"></div>
+    </div>
+    <label for="message">Message <span class="req">optional</span></label><textarea id="message" name="message" rows="4">{{ f.message }}</textarea>
+    <h2>Your contact details</h2>
+    <p class="mut">Only what the provider needs to reply. Shared with {{ c.org }} only.</p>
+    <label for="name">Name <span class="req">required</span></label>
+    <input id="name" name="name" autocomplete="name" required value="{{ f.name or d.name }}"{% if errs and errs.name %} aria-invalid="true" aria-describedby="name-err"{% endif %}>{{ err('name') }}
+    <label for="email">Email <span class="req">required</span></label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="{{ f.email or d.email }}"{% if errs and errs.email %} aria-invalid="true" aria-describedby="email-err"{% endif %}>{{ err('email') }}
+    <label for="phone">Phone <span class="req">optional</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" value="{{ f.phone }}">
+    <div class="check"><input id="consent" type="checkbox" name="consent" required{% if errs and errs.consent %} aria-invalid="true" aria-describedby="consent-err"{% endif %}><label for="consent" style="margin:0;font-weight:400">{{ cs }}</label></div>
+    {{ err('consent') }}
+    <button class="btn" type="submit">Send enquiry</button>
+  </form>
+  <aside class="eq__aside" aria-label="Summary">
+    <div class="cp-card">
+      <p class="eyebrow">You are enquiring about</p>
+      <h2><a href="{{ url_for('course', cid=c.id) }}">{{ c.title }}</a></h2>
+      <p class="mut">{{ c.org }}</p>
+      {{ seals(cr) }}
+      {{ price({'cost': pr}) }}
+    </div>
+    <h2>What happens next</h2>
+    <ol class="next-steps">
+      <li><span>Only {{ c.org }} receives your name, email and phone number.</span></li>
+      <li><span>They reply to you directly. Quotes, contracts and invoices are between you and them.</span></li>
+      <li><span>You get a reference number straight away. The confirmation email is a stub in this demo.</span></li>
+    </ol>
+  </aside>
 </div>
-<label for="message">Message</label><textarea id="message" name="message" rows="3">{{f.message}}</textarea>
-<h2>Your contact details</h2>
-<p class="mut">Only what the provider needs to reply. Shared with {{c.org}} only.</p>
-<label for="name">Name</label><input id="name" name="name" required value="{{f.name or d.name}}"><label for="email">Email</label><input id="email" name="email" type="email" required value="{{f.email or d.email}}"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" value="{{f.phone}}">
-<label style="font-weight:400;margin:14px 0"><input type="checkbox" name="consent" required> {{cs}}</label><button class="btn">Send enquiry</button></form>{% endblock %}
+{% endblock %}

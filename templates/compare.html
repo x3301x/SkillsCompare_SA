@@ -16,16 +16,18 @@
   {%- else %}<span class="fig{{ ' is-low' if low and c.cost.per == low.per }}">R{{ '{:,.0f}'.format(c.cost.per) }}</span>{% if low and c.cost.per == low.per %}<span class="tag tag--low">Lowest published</span>{% endif %}{% if c.price_unit == 'cohort' %}<span class="mut"> derived from the cohort price</span>{% endif %}{% endif -%}
 {%- elif key == 'days' -%}{{ c.days }} day{{ '' if c.days == 1 else 's' }}
 {%- elif key == 'mode' -%}{{ c.mode|capitalize }}
+{%- elif key == 'starts' -%}{% if c.starts %}<span class="mono">{{ c.starts }}</span>{% else %}<span class="mut">Not published</span>{% endif %}
 {%- elif key == 'loc' -%}{{ c.city }}, {{ c.province }}
 {%- elif key == 'cap' -%}
   <span class="mono">{{ c.capacity }}</span>{% if c.capacity < n %}<span class="flag">Below {{ n }} learners: may need multiple intakes</span>{% endif %}
 {%- elif key == 'ptype' -%}{{ c.otype|ptype }}
 {%- elif key == 'outcomes' -%}{{ c.outcomes }}
 {%- elif key == 'creds' -%}{{ seals(c.creds) }}
+{%- elif key == 'checks' -%}{% for k in c.creds if k.state == 'verified' %}<span class="chkline">{{ k.row.authority }}<span class="mut"> {{ k.row.method }} · {{ k.row.checked_on }}</span></span>{% else %}<span class="mut">No check on record</span>{% endfor %}
 {%- endif -%}
 {%- endmacro %}
 
-{% set rows = [('price', 'Published price'), ('basis', 'Pricing basis'), ('total', 'Estimated total for ' ~ n ~ ' learners'), ('per', 'Equivalent per learner'), ('days', 'Duration'), ('mode', 'Delivery'), ('loc', 'Location'), ('cap', 'Capacity'), ('ptype', 'Provider type'), ('outcomes', 'Programme outcomes'), ('creds', 'Credential status')] %}
+{% set rows = [('price', 'Published price'), ('basis', 'Pricing basis'), ('total', 'Estimated total for ' ~ n ~ ' learners'), ('per', 'Equivalent per learner'), ('days', 'Duration'), ('mode', 'Delivery'), ('loc', 'Location'), ('starts', 'Next intake'), ('cap', 'Capacity'), ('ptype', 'Provider type'), ('outcomes', 'Programme outcomes'), ('creds', 'Credential status'), ('checks', 'Check on record')] %}
 {#- Lowest published figures: only meaningful when two or more programmes carry a price. -#}
 {% set priced = items|rejectattr('cost.quote')|list %}
 {% set low = {'total': priced|map(attribute='cost.total')|min, 'per': priced|map(attribute='cost.per')|min} if priced|length >= 2 else none %}
@@ -46,7 +48,7 @@
   <label for="l">Learners, for cost estimates</label>
   <div class="cmp-n__row"><input id="l" name="learners" type="number" inputmode="numeric" min="1" value="{{ n }}"><button class="btn sec" type="submit">Update</button></div>
 </form>
-<p class="note">Providers price differently: some <strong>per learner</strong>, some <strong>per cohort</strong>. The estimate rows convert both to the same {{ n }}-learner footing. The highlight marks the lowest <em>published</em> figure only. Lowest price is not the same as best fit, and quote-only programmes cannot be priced until you enquire.{% if items|length < 2 %} Add at least one more programme to compare.{% endif %}</p>
+<p class="note">Providers price differently: some <strong>per learner</strong>, some <strong>per cohort</strong>. The estimate rows convert both to the same {{ n }}-learner footing. The highlight marks the lowest <em>published</em> figure only. Lowest price is not the same as best fit, and quote-only programmes cannot be priced until you enquire.{% if items|length < 2 %} Add at least one more programme to compare.{% endif %} <a href="{{ url_for('guide') }}#credential-states">What do the credential marks mean?</a></p>
 
 {#- ===== Desktop / tablet: ruled table, sticky row labels ===== #}
 <div class="cmp-table scroll" tabindex="0" role="region" aria-label="Side-by-side comparison. Scroll sideways if needed.">

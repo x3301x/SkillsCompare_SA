@@ -1,36 +1,106 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import badges, seals, price, seal %}
+{% from '_macros.html' import seal_row, tile, icon %}
+{% block title %}Admin · SkillsCompare SA{% endblock %}
+{% set pend_creds = ck|selectattr('status', 'equalto', 'pending')|list %}
+{% set todo = porgs|length + pc|length + pend_creds|length %}
 {% block c %}
-<h1>Admin</h1>
-<h2>Funnel (anonymised)</h2>
-<div class="grid g4"><div class="card"><div class="stat">{{ev.search}}</div>Searches</div>
-<div class="card"><div class="stat">{{ev.compare}}</div>Comparisons</div>
-<div class="card"><div class="stat">{{enq}}</div>Enquiries</div>
-<div class="card"><div class="stat">{{ (100*resp/enq)|round|int if enq else 0 }}%</div>Response rate</div>
+<div class="page-head"><p class="eyebrow">Administration</p><h1>Admin dashboard</h1><p class="lede">Approve providers and listings, record credential checks, and watch the anonymised funnel.</p></div>
+
+<div class="tiles">
+  {{ tile('Awaiting your action', todo, porgs|length ~ ' providers · ' ~ pc|length ~ ' listings · ' ~ pend_creds|length ~ ' credentials', alert=(todo > 0)) }}
+  {{ tile('Searches', ev.search) }}
+  {{ tile('Comparisons', ev.compare) }}
+  {{ tile('Enquiries', enq, wd ~ ' withdrawn' if wd else '') }}
+  {{ tile('Response rate', ((100 * resp / enq)|round|int if enq else 0) ~ '%', 'contacted, quoted or closed') }}
 </div>
-<p class="mut">No employer names or contact details appear in reports or exports. <a href="/admin/export.csv">Export CSV</a></p>
-<div class="scroll"><table><tr><th>Category</th><th>Searches</th><th>Comparisons</th></tr>{% for r in bycat %}<tr><td>{{r.name}}</td><td>{{r.s or 0}}</td><td>{{r.c or 0}}</td></tr>{% endfor %}</table>
-</div>
-<h3>Provider activity</h3>
-<div class="scroll"><table><tr><th>Provider</th><th>Live courses</th><th>Leads</th><th>Responded</th></tr>{% for r in act %}<tr><td>{{r.name}}</td><td>{{r.listed}}</td><td>{{r.leads}}</td><td>{{r.responded or 0}}</td></tr>{% endfor %}</table>
-</div>
-<h2>Pending providers</h2>{% for o in porgs %}<form method="post" action="/admin/org/{{o.id}}" class="card">{{csrf()}}<b>{{o.name}}</b> ({{o.type}}, {{o.city}}) <button name="do" value="approve" class="btn sm">Approve</button> <button name="do" value="reject" class="btn sec sm">Reject</button></form>{% else %}<p class="mut">None.</p>{% endfor %}
-<h2>Listings awaiting moderation</h2>{% for c in pc %}<form method="post" action="/admin/course/{{c.id}}" class="card">{{csrf()}}<b>{{c.title}}</b> · {{c.org}} · {{c.status}} <button name="do" value="approve" class="btn sm">Approve</button></form>{% else %}<p class="mut">None.</p>{% endfor %}
-<details><summary>Moderate live listings</summary>{% for c in lc %}<form method="post" action="/admin/course/{{c.id}}">{{csrf()}}{{c.title}} <button name="do" value="hide" class="btn sec sm">Hide</button></form>{% endfor %}</details>
-<h2>Credential review</h2>
-<p class="note">Verified requires issuing authority, method and date checked. Every change is audited.</p>{% for k in ck %}<form method="post" action="/admin/credential/{{k.id}}" class="card">{{csrf()}}<b>{{k.org}}</b> · {{k.kind}} · now <span class="b {{k.status}}">{{k.status}}</span>{% if k.evidence %} · <a href="/evidence/{{k.id}}">evidence</a>{% endif %}
-<div class="grid g3"><div><label>Authority<input name="authority" value="{{k.authority}}"></label></div>
-<div><label>Scope<input name="scope" value="{{k.scope or ''}}"></label></div>
-<div><label>Method<input name="method" value="{{k.method or ''}}" placeholder="e.g. register lookup"></label></div>
-<div><label>Date checked<input name="checked_on" type="date" value="{{k.checked_on or ''}}"></label></div>
-<div><label>Expiry<input name="expires_on" type="date" value="{{k.expires_on or ''}}"></label></div>
-<div><label>Set status<select name="status">{% for s in ['verified','pending','unverified'] %}<option {{'selected' if k.status==s}}>{{s}}</option>{% endfor %}</select></label></div>
-</div>
-<button class="btn sm">Record</button></form>{% endfor %}
-<h2>Categories</h2>
-<p>{% for c in cats %}<span class="b none">{{c.name}}</span>{% endfor %}</p>
-<form method="post" action="/admin/category">{{csrf()}}<label for="cn">New category</label><input id="cn" name="name" style="max-width:320px"> <button class="btn sm">Add</button></form>
-<h2>Audit trail</h2>
-<div class="scroll"><table><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th></tr>{% for a in aud %}<tr><td>{{a.at}}</td><td>{{a.actor}}</td><td>{{a.action}}</td><td>{{a.target}}</td><td>{{a.detail}}</td></tr>{% endfor %}</table>
-</div>
-<h2>Email outbox</h2>{% for m in mails %}<p class="mut">{{m.at}} → {{m.to_email|mask}}: <b>{{m.subject}}</b></p>{% endfor %}{% endblock %}
+<nav class="dash-nav" aria-label="On this page"><a href="#funnel">Funnel</a><a href="#providers">Providers</a><a href="#listings">Listings</a><a href="#credentials">Credential review</a><a href="#categories">Categories</a><a href="#audit">Audit trail</a><a href="#outbox">Outbox</a></nav>
+
+<section id="funnel" class="dsec" aria-labelledby="funnel-h">
+  <h2 id="funnel-h">Funnel, anonymised</h2>
+  <p class="mut">Reports carry no employer names, emails or phone numbers. <a href="{{ url_for('export') }}">Export enquiries as CSV</a> (also anonymised, and logged in the audit trail).</p>
+  <div class="scroll"><table class="rtable">
+    <caption class="vh">Searches and comparisons by category</caption>
+    <thead><tr><th scope="col">Category</th><th scope="col">Live programmes</th><th scope="col">Searches</th><th scope="col">Comparisons</th></tr></thead>
+    <tbody>{% set mx = (bycat|map(attribute='s')|map('int')|max) or 1 %}{% for r in bycat %}<tr>
+      <td data-label="Category">{{ r.name }}</td><td data-label="Live programmes" class="mono">{{ r.live }}</td>
+      <td data-label="Searches"><span class="bar" style="--w:{{ ((r.s or 0) * 100 / mx)|round|int }}"></span> <span class="mono">{{ r.s or 0 }}</span></td>
+      <td data-label="Comparisons" class="mono">{{ r.c or 0 }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="providers" class="dsec" aria-labelledby="prov-h">
+  <h2 id="prov-h">Providers</h2>
+  <h3>Awaiting approval</h3>
+  {% for o in porgs %}<form method="post" action="{{ url_for('a_org', oid=o.id) }}" class="qrow">{{ csrf() }}
+    <div><strong>{{ o.name }}</strong><br><span class="mut">{{ o.type|ptype }} · {{ o.city or 'No city' }} · {{ o.email }}</span></div>
+    <div class="rowform"><button name="do" value="approve" class="btn sm" type="submit">Approve<span class="vh"> {{ o.name }}</span></button><button name="do" value="reject" class="btn sec sm" type="submit">Reject<span class="vh"> {{ o.name }}</span></button></div></form>
+  {% else %}<p class="mut">No providers waiting.</p>{% endfor %}
+  <h3>Activity and plans</h3>
+  <p class="mut">A plan never changes ranking: sponsored placement does not exist.</p>
+  <div class="scroll"><table class="rtable">
+    <caption class="vh">Provider activity</caption>
+    <thead><tr><th scope="col">Provider</th><th scope="col">Plan</th><th scope="col">Live courses</th><th scope="col">Enquiries</th><th scope="col">Responded</th></tr></thead>
+    <tbody>{% for r in act %}<tr>
+      <td data-label="Provider"><a href="{{ url_for('provider_page', oid=r.id) }}">{{ r.name }}</a></td>
+      <td data-label="Plan"><form method="post" action="{{ url_for('a_plan', oid=r.id) }}" class="rowform">{{ csrf() }}<label class="vh" for="pl{{ r.id }}">Plan for {{ r.name }}</label><select id="pl{{ r.id }}" name="plan">{% for p in ['free', 'premium'] %}<option {{ 'selected' if r.plan == p }}>{{ p }}</option>{% endfor %}</select><button class="btn sec sm" type="submit">Save</button></form></td>
+      <td data-label="Live courses" class="mono">{{ r.listed }}</td><td data-label="Enquiries" class="mono">{{ r.leads }}</td><td data-label="Responded" class="mono">{{ r.responded or 0 }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="listings" class="dsec" aria-labelledby="list-h">
+  <h2 id="list-h">Listings</h2>
+  <h3>Awaiting moderation</h3>
+  <p class="mut">New courses, and live courses a provider has edited, wait here. Check that Request Quote listings show no price.</p>
+  {% for c in pc %}<form method="post" action="{{ url_for('a_course', cid=c.id) }}" class="qrow">{{ csrf() }}
+    <div><strong>{{ c.title }}</strong><br><span class="mut">{{ c.org }} · {{ c.days }} days · {{ c.mode|capitalize }} · {{ 'Request Quote' if c.price_type == 'quote' else 'R' ~ '{:,}'.format(c.price) ~ ' per ' ~ c.price_unit }} · status <span class="b {{ c.status }}">{{ c.status }}</span></span></div>
+    <div class="rowform"><button name="do" value="approve" class="btn sm" type="submit">Approve<span class="vh"> {{ c.title }}</span></button></div></form>
+  {% else %}<p class="mut">Nothing waiting.</p>{% endfor %}
+  <details class="more"><summary>Moderate live listings ({{ lc|length }} most recent)</summary>
+    {% for c in lc %}<form method="post" action="{{ url_for('a_course', cid=c.id) }}" class="qrow">{{ csrf() }}<div>{{ c.title }} <span class="mut">· {{ c.org }}</span></div><div class="rowform"><button name="do" value="hide" class="btn sec sm" type="submit">Hide<span class="vh"> {{ c.title }}</span></button></div></form>{% endfor %}
+  </details>
+</section>
+
+<section id="credentials" class="dsec" aria-labelledby="cr-h">
+  <h2 id="cr-h">Credential review</h2>
+  <p class="note"><strong>“Verified” needs three recorded facts:</strong> the issuing authority, the method of checking, and the date checked. Without all three the system refuses to save it. Every change is written to the audit trail. A provider’s upload alone is never proof.</p>
+  <p class="mut">{{ pend_creds|length }} awaiting review, shown first.</p>
+  {% for k in ck %}
+  <details class="rev" {{ 'open' if k.status == 'pending' }}>
+    <summary><span class="rev__who"><strong>{{ k.org }}</strong><span class="mut">{{ k.kind|kindlabel }}{% if k.ctitle %} · {{ k.ctitle }}{% endif %}</span></span>{{ seal_row(k) }}</summary>
+    <form method="post" action="{{ url_for('a_cred', kid=k.id) }}" class="eform">{{ csrf() }}
+      <div class="form-grid cols-3">
+        <div><label for="au{{ k.id }}">Issuing authority</label><input id="au{{ k.id }}" name="authority" value="{{ k.authority or '' }}"></div>
+        <div><label for="sc{{ k.id }}">Programme scope</label><input id="sc{{ k.id }}" name="scope" value="{{ k.scope or '' }}"></div>
+        <div><label for="me{{ k.id }}">Verification method</label><input id="me{{ k.id }}" name="method" value="{{ k.method or '' }}" placeholder="e.g. register lookup"></div>
+        <div><label for="ch{{ k.id }}">Date checked</label><input id="ch{{ k.id }}" name="checked_on" type="date" value="{{ k.checked_on or '' }}"></div>
+        <div><label for="ex{{ k.id }}">Expiry</label><input id="ex{{ k.id }}" name="expires_on" type="date" value="{{ k.expires_on or '' }}"></div>
+        <div><label for="st{{ k.id }}">Set status</label><select id="st{{ k.id }}" name="status">{% for s in ['verified', 'pending', 'unverified'] %}<option {{ 'selected' if k.status == s }}>{{ s }}</option>{% endfor %}</select></div>
+      </div>
+      <p class="rowform"><button class="btn sm" type="submit">Record decision<span class="vh"> for {{ k.org }}</span></button>{% if k.evidence %}<a href="{{ url_for('evidence', kid=k.id) }}">Open uploaded evidence</a>{% else %}<span class="mut">No document uploaded</span>{% endif %}</p>
+    </form>
+  </details>
+  {% endfor %}
+</section>
+
+<section id="categories" class="dsec" aria-labelledby="cat-h">
+  <h2 id="cat-h">Categories</h2>
+  <ul class="catlist">{% for c in cats %}<li><form method="post" action="{{ url_for('a_cat_rename', kid=c.id) }}" class="rowform">{{ csrf() }}<label class="vh" for="cn{{ c.id }}">Name of category {{ c.id }}</label><input id="cn{{ c.id }}" name="name" value="{{ c.name }}"><button class="btn sec sm" type="submit">Rename</button></form></li>{% endfor %}</ul>
+  <form method="post" action="{{ url_for('a_cat') }}" class="rowform">{{ csrf() }}<label for="cn">New category</label><input id="cn" name="name" maxlength="80"><button class="btn sm" type="submit">Add</button></form>
+</section>
+
+<section id="audit" class="dsec" aria-labelledby="au-h">
+  <h2 id="au-h">Audit trail</h2>
+  <p class="mut">The 40 most recent events, newest first. Credential changes record the old and new status and the evidence of the check.</p>
+  <div class="scroll"><table class="rtable audit">
+    <caption class="vh">Audit trail</caption>
+    <thead><tr><th scope="col">When</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Detail</th></tr></thead>
+    <tbody>{% for a in aud %}<tr><td data-label="When" class="mono">{{ a.at }}</td><td data-label="Actor">{{ a.actor }}</td><td data-label="Action"><span class="act">{{ a.action|replace('_', ' ') }}</span></td><td data-label="Target" class="mono">{{ a.target }}</td><td data-label="Detail">{{ (a.detail or '')|replace('->', '→') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="outbox" class="dsec" aria-labelledby="ob-h">
+  <h2 id="ob-h">Email outbox (stub)</h2>
+  <p class="mut">Nothing is sent. Addresses are masked, and no message carries contact details.</p>
+  <ul class="plain notes">{% for m in mails %}<li><span class="mono mut">{{ m.at }}</span> → {{ m.to_email|mask }}: <strong>{{ m.subject }}</strong></li>{% endfor %}</ul>
+</section>
+{% endblock %}

@@ -18,7 +18,7 @@
 
 {#- Credential seal. k = {state, label, kind}. State is shown by shape + icon + words. -#}
 {% macro seal(k, lg=false) -%}
-<span class="seal seal--{{ k.state }}{{ ' seal--lg' if lg }}"><span class="seal__icon">{{ icon(k.state) }}</span><span class="seal__text"><span class="seal__state">{{ k.label }}</span><span class="seal__kind">{{ k.kind }}</span></span></span>
+<span class="seal seal--{{ k.state }}{{ ' seal--lg' if lg }}"><span class="seal__icon">{{ icon(k.state) }}</span><span class="seal__text"><span class="seal__state">{{ k.label }}</span><span class="seal__kind">{{ k.kind }}</span>{% if k.when %}<span class="seal__when">Checked {{ k.when }}</span>{% endif %}</span></span>
 {%- endmacro %}
 
 {#- All credentials for a programme; "Non-accredited short course" when none is on record. -#}
@@ -39,3 +39,46 @@
 
 {#- Logo mark (inline so it inherits the colour tokens; legible at 24px and 120px). -#}
 {% macro logo_mark() %}{% include '_mark.svg.html' %}{% endmacro %}
+
+{#- Seal from a raw credentials row (dashboards). Same rule as creds(): "verified" needs a recorded check date. -#}
+{% macro seal_row(k, lg=false) -%}
+{%- set st = 'verified' if k.status == 'verified' and k.checked_on else ('pending' if k.status == 'pending' else 'unverified') -%}
+{{ seal({'state': st, 'label': {'verified': 'Verified by SkillsCompare', 'pending': 'Under review', 'unverified': 'Unverified claim'}[st], 'kind': k.kind|kindlabel, 'when': k.checked_on if st == 'verified' else None}, lg) }}
+{%- endmacro %}
+
+{#- Stat tile: big mono figure, label, optional note. -#}
+{% macro tile(label, value, note='', alert=false) -%}
+<div class="tile{{ ' tile--alert' if alert }}"><p class="tile__v mono">{{ value }}</p><p class="tile__l">{{ label }}</p>{% if note %}<p class="tile__n">{{ note }}</p>{% endif %}</div>
+{%- endmacro %}
+
+{#- Course form fields shared by "add" and "edit". c = current values (or {}). -#}
+{% macro course_fields(c, cats, provinces, org_city='') -%}
+<fieldset class="fs"><legend>Programme</legend>
+  <label for="title">Title</label><input id="title" name="title" required maxlength="120" value="{{ c.title }}">
+  <div class="form-grid cols-2">
+    <div><label for="cat">Category</label><select id="cat" name="cat">{% for k in cats %}<option value="{{ k.id }}" {{ 'selected' if c.cat_id == k.id or c.cat == k.id|string }}>{{ k.name }}</option>{% endfor %}</select></div>
+    <div><label for="mode">Delivery format</label><select id="mode" name="mode">{% for m in ['onsite', 'blended', 'online'] %}<option {{ 'selected' if c.mode == m }}>{{ m }}</option>{% endfor %}</select></div>
+  </div>
+  <label for="summary">Summary</label><textarea id="summary" name="summary" rows="2" maxlength="400">{{ c.summary }}</textarea>
+  <label for="outcomes">Programme outcomes</label><textarea id="outcomes" name="outcomes" rows="2" maxlength="400">{{ c.outcomes }}</textarea>
+  <div class="form-grid cols-3">
+    <div><label for="days">Duration (days)</label><input id="days" name="days" type="number" inputmode="numeric" min="1" required value="{{ c.days }}"></div>
+    <div><label for="capacity">Maximum group size</label><input id="capacity" name="capacity" type="number" inputmode="numeric" min="1" value="{{ c.capacity }}"></div>
+    <div><label for="starts">Next intake date<span class="hint">Optional. Used to match employers' preferred dates.</span></label><input id="starts" name="starts" type="date" value="{{ c.starts or '' }}"></div>
+  </div>
+</fieldset>
+<fieldset class="fs"><legend>Where it is delivered</legend>
+  <div class="form-grid cols-2">
+    <div><label for="city">City<span class="hint">Leave blank to use your organisation's city.</span></label><input id="city" name="city" maxlength="60" value="{{ c.city or '' }}" placeholder="{{ org_city }}"></div>
+    <div><label for="province">Province</label><select id="province" name="province">{% for p in provinces %}<option {{ 'selected' if c.province == p }}>{{ p }}</option>{% endfor %}</select></div>
+  </div>
+</fieldset>
+<fieldset class="fs"><legend>Pricing</legend>
+  <p class="mut">Choose “Request Quote” if you do not want to publish a price. Employers then see no figure at all, never an estimate.</p>
+  <div class="form-grid cols-3">
+    <div><label for="price_type">Pricing</label><select id="price_type" name="price_type"><option value="fixed" {{ 'selected' if c.price_type != 'quote' }}>Published price</option><option value="quote" {{ 'selected' if c.price_type == 'quote' }}>Request Quote (no price shown)</option></select></div>
+    <div><label for="price">Price in rand<span class="hint">Leave blank for Request Quote.</span></label><input id="price" name="price" type="number" inputmode="numeric" min="1" value="{{ c.price or '' }}"></div>
+    <div><label for="unit">Price basis</label><select id="unit" name="unit"><option value="learner" {{ 'selected' if c.unit != 'cohort' }}>per learner</option><option value="cohort" {{ 'selected' if c.unit == 'cohort' }}>per cohort (whole group)</option></select></div>
+  </div>
+</fieldset>
+{%- endmacro %}

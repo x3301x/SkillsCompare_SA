@@ -1,82 +1,92 @@
 /* =========================================================================
    SkillsCompare SA: design tokens
-   Direction: "the register". Editorial, typography-led, ruled tables,
-   stamp-style credential marks, one sharp signal colour (vermilion).
-   Every value used elsewhere is defined here as a CSS variable.
+   Direction: "Evergreen". A confident product look: deep emerald for action
+   and trust, warm gold for emphasis, soft sage canvas, rounded surfaces,
+   generous space. Every value used elsewhere is a variable defined here.
    ========================================================================= */
 
-/* ---- Fonts: self-hosted (works offline). Newsreader = display/serif,
-        IBM Plex Sans = text, IBM Plex Mono = figures, codes, labels. ---- */
-@font-face{font-family:"Newsreader";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/newsreader-latin-400-normal.woff2") format("woff2")}
-@font-face{font-family:"Newsreader";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/newsreader-latin-600-normal.woff2") format("woff2")}
-@font-face{font-family:"Newsreader";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/newsreader-latin-400-italic.woff2") format("woff2")}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2")}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2")}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2")}
+/* ---- Fonts: self-hosted (works offline) ----
+   Bricolage Grotesque = display, Figtree = text, IBM Plex Mono = codes only. */
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url("../fonts/figtree-latin-wght-normal.woff2") format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2")}
 
 :root{
-  /* ---- Colour: restrained. Paper, ink, one signal. ---- */
-  --paper:#F4F4EF;        /* page */
-  --paper-2:#E9EAE3;      /* sunken bands, table heads */
-  --paper-3:#DCDDD4;      /* hatch / pressed */
-  --white:#FFFFFF;        /* form fields, raised sheets */
-  --ink:#12181B;          /* text, strong rules, dark bands */
-  --ink-2:#2F383C;        /* secondary text (11:1 on paper) */
-  --ink-3:#566166;        /* muted text (5.9:1 on paper) */
-  --rule:#12181B;         /* strong rule */
-  --rule-soft:#C3C6BC;    /* hairline */
-  --signal:#CE3A0C;       /* the one sharp colour: actions only (white text 4.9:1) */
-  --signal-ink:#A62E07;   /* signal as text on paper (6.3:1) */
-  --signal-tint:#F7DCD2;
+  /* ---- Surfaces ---- */
+  --paper:#F2F6F3;        /* page canvas */
+  --paper-2:#E7EEE9;      /* sunken bands, table heads */
+  --paper-3:#D8E3DC;      /* pressed */
+  --white:#FFFFFF;        /* raised surfaces, fields */
+  --night:#0A2A21;        /* dark bands, footer */
+  --night-2:#0F3A2D;
 
-  /* ---- Credential states: shape + icon + text, never colour alone ---- */
-  --verified:#0B5A3C;     --verified-tint:#DCEBE3;
-  --review:#7C4A00;       --review-tint:#F8EBCB;
-  --unverified:#2F383C;   --unverified-tint:#E4E5DE;
-  --none:#566166;
-  --error:#A3200F;        --error-tint:#F9E1DC;
-  --ok:#0B5A3C;           --ok-tint:#DCEBE3;
-  --focus:#12181B;        --focus-halo:#F4F4EF;
+  /* ---- Ink ---- */
+  --ink:#0D1F19;          /* text (16:1 on paper) */
+  --ink-2:#2F433B;        /* secondary text */
+  --ink-3:#53665E;        /* muted text (5.6:1 on paper) */
+  --line:#D9E3DC;         /* hairlines on cards */
+  --line-strong:#7F9288;  /* form-control borders (3.4:1 on white) */
+  --rule:#0D1F19; --rule-soft:#D9E3DC;
+
+  /* ---- Brand + accent ---- */
+  --brand:#0B5D48;        /* action green (white text 7.6:1) */
+  --brand-2:#084A3A;      /* hover */
+  --brand-tint:#DDF0E7;
+  --gold:#F2B531;         /* emphasis: highlights, on-dark CTA (ink text 11:1) */
+  --gold-2:#E3A21A;
+  --gold-tint:#FFF3D1;
+  --gold-ink:#6E4A00;     /* gold as text on light (6.6:1) */
+  /* legacy names used across templates */
+  --signal:var(--brand); --signal-ink:#0A5240; --signal-tint:var(--gold-tint);
+
+  /* ---- Credential + message states: shape + icon + words, never colour alone ---- */
+  --verified:#0A6B47;     --verified-tint:#DDF2E8;
+  --review:#8A5300;       --review-tint:#FFF0CF;
+  --unverified:#3B4B45;   --unverified-tint:#E9EEEB;
+  --none:#53665E;
+  --error:#B3261E;        --error-tint:#FCE6E3;
+  --ok:#0A6B47;           --ok-tint:#DDF2E8;
+  --focus:#0B5D48;        --focus-halo:#FFFFFF;
 
   /* ---- Type families ---- */
-  --font-display:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --font-text:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --font-display:"Bricolage Grotesque","Figtree","Helvetica Neue",Arial,sans-serif;
+  --font-text:"Figtree","Helvetica Neue",Arial,sans-serif;
   --font-mono:"IBM Plex Mono","SF Mono",Consolas,"Liberation Mono",monospace;
 
-  /* ---- Type scale (fluid, 1.25 ratio at the small end) ---- */
-  --t-2xs:.6875rem;                                   /* 11  mono labels */
-  --t-xs:.75rem;                                      /* 12 */
-  --t-sm:.875rem;                                     /* 14 */
+  /* ---- Type scale ---- */
+  --t-2xs:.75rem;                                     /* 12 small labels */
+  --t-xs:.8125rem;                                    /* 13 */
+  --t-sm:.9375rem;                                    /* 15 */
   --t-base:1rem;                                      /* 16 */
-  --t-md:1.125rem;                                    /* 18 */
-  --t-lg:clamp(1.25rem,1.1rem + .6vw,1.5rem);         /* 20-24 */
-  --t-xl:clamp(1.625rem,1.3rem + 1.4vw,2.25rem);      /* 26-36 */
-  --t-2xl:clamp(2.125rem,1.4rem + 3.4vw,3.75rem);     /* 34-60 */
-  --lh-tight:1.1; --lh-snug:1.3; --lh-body:1.55;
-  --tracking-label:.08em;
+  --t-md:1.1875rem;                                   /* 19 */
+  --t-lg:clamp(1.3rem,1.15rem + .6vw,1.625rem);       /* 21-26 */
+  --t-xl:clamp(1.75rem,1.4rem + 1.4vw,2.5rem);        /* 28-40 */
+  --t-2xl:clamp(2.5rem,1.7rem + 3.8vw,4.5rem);        /* 40-72 */
+  --lh-tight:1.08; --lh-snug:1.28; --lh-body:1.6;
+  --tracking-label:.06em;
 
   /* ---- Spacing: 4px base ---- */
   --s-1:.25rem; --s-2:.5rem; --s-3:.75rem; --s-4:1rem; --s-5:1.5rem;
-  --s-6:2rem; --s-7:3rem; --s-8:4.5rem; --s-9:6rem;
-  --gutter:1rem;                                       /* 16px at 375; grows below */
-  --measure:64ch; --page:74rem;
+  --s-6:2rem; --s-7:3.5rem; --s-8:5rem; --s-9:7rem;
+  --gutter:1.25rem;
+  --measure:66ch; --page:76rem;
 
-  /* ---- Shape: squared, register-like. Hard offset instead of soft shadow ---- */
-  --r:2px; --bw:1.5px; --rule-w:2px;
-  --stamp:3px 3px 0 var(--ink);
-  --stamp-sm:2px 2px 0 var(--ink);
+  /* ---- Shape: rounded, soft depth ---- */
+  --r:10px; --r-lg:16px; --r-xl:24px; --bw:1px; --rule-w:1px;
+  --sh-1:0 1px 2px rgba(13,31,25,.07),0 1px 1px rgba(13,31,25,.04);
+  --sh-2:0 2px 6px rgba(13,31,25,.06),0 14px 34px -14px rgba(13,31,25,.28);
+  --sh-3:0 4px 10px rgba(13,31,25,.08),0 28px 60px -20px rgba(6,30,22,.45);
+  --stamp:var(--sh-1); --stamp-sm:var(--sh-1);
   --tap:2.75rem;                                       /* 44px minimum target */
 
   /* ---- Motion: short, purposeful; disabled when the user asks ---- */
-  --dur-1:120ms; --dur-2:240ms; --dur-3:520ms;
+  --dur-1:140ms; --dur-2:260ms; --dur-3:560ms;
   --ease:cubic-bezier(.2,.7,.2,1);
 }
 @media (min-width:48em){:root{--gutter:2rem}}
 @media (min-width:80em){:root{--gutter:2.5rem}}
 
-/* Reduced motion: collapse every transition and animation, keep layout identical */
 @media (prefers-reduced-motion:reduce){
   :root{--dur-1:0ms;--dur-2:0ms;--dur-3:0ms}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

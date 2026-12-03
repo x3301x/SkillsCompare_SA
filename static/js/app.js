@@ -49,6 +49,13 @@
     (small.addEventListener ? small.addEventListener('change', function () { if (!small.matches) close(false); }) : 0);
   }
 
+  /* Demo sign-in: <button data-fill-email data-fill-pass> fills the login form. */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fill-email]'); if (!b) return;
+    var em = document.getElementById('email'), pw = document.getElementById('password');
+    if (em && pw) { em.value = b.getAttribute('data-fill-email'); pw.value = b.getAttribute('data-fill-pass'); pw.focus(); }
+  });
+
   /* Copy buttons: <button data-copy="text"> copies and announces via its own aria-live label. */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-copy]'); if (!b) return;
@@ -57,4 +64,11 @@
     if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done); }
     else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (x) {} document.body.removeChild(t); }
   });
+
+  /* Move focus to the error summary so keyboard and screen-reader users land on the problems. */
+  var es = document.getElementById('errsum'); if (es) { es.focus(); }
+
+  /* Register: show provider-only fields only for providers (without JS they stay visible and labelled). */
+  var role = document.getElementById('role'), po = document.getElementById('prov-only');
+  if (role && po) { var sy = function () { po.hidden = role.value !== 'provider'; }; role.addEventListener('change', sy); sy(); }
 })();

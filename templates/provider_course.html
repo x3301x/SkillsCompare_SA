@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import course_fields %}
+{% block title %}Edit course · SkillsCompare SA{% endblock %}
+{% block c %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('provider') }}#courses">Provider dashboard</a> <span aria-hidden="true">/</span> Edit course</nav>
+<div class="page-head"><p class="eyebrow">Edit course</p><h1>{{ c.title }}</h1></div>
+{% if c.status == 'listed' %}<p class="note"><strong>This course is live.</strong> After you save, it is hidden from search until an administrator approves the change.</p>{% endif %}
+<form method="post" class="eform">{{ csrf() }}
+  {{ course_fields(c, cats, provinces) }}
+  <p><button class="btn" type="submit">Save changes</button> <a class="btn sec" href="{{ url_for('provider') }}#courses">Cancel</a></p>
+</form>
+{% endblock %}
