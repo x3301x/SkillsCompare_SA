@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import seals, seal, price, icon, source_tag %}
 {% block title %}{{ c.title }} · {{ c.org }} · SkillsCompare SA{% endblock %}
+{% block desc %}{{ c.summary or c.outcomes or (c.title ~ ' from ' ~ c.org) }} {{ c.days }}-day {{ c.mode }} programme in {{ c.city }}, {{ c.province }}.{% endblock %}
+{% block head_extra %}<script type="application/ld+json">{{ ld }}</script>{% endblock %}
 {% block c %}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('search') }}">Search</a> <span aria-hidden="true">/</span> {{ c.cat }}</nav>
 <header class="cp-head">

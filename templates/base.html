@@ -7,7 +7,16 @@
 <title>{% block title %}SkillsCompare SA: compare training providers{% endblock %}</title>
 <meta name="description" content="{% block desc %}One search. Multiple training providers. Comparable options. Better-informed purchasing decisions.{% endblock %}">
 <meta name="theme-color" content="#0A2A21">
+{%- set _t = self.title()|striptags|trim %}{% set _d = self.desc()|striptags|trim|truncate(158, True, '…') %}
+<meta name="robots" content="{{ seo.robots }}">
+<link rel="canonical" href="{{ seo.canon }}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SkillsCompare SA"><meta property="og:locale" content="en_ZA">
+<meta property="og:title" content="{{ _t }}"><meta property="og:description" content="{{ _d }}"><meta property="og:url" content="{{ seo.canon }}"><meta property="og:image" content="{{ seo.og }}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SkillsCompare SA: one search, multiple training providers">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ _t }}"><meta name="twitter:description" content="{{ _d }}"><meta name="twitter:image" content="{{ seo.og }}">
 <link rel="icon" type="image/svg+xml" href="{{ asset('svg/mark.svg') }}">
+<link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ url_for('manifest') }}">
 <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('fonts/figtree-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
@@ -15,6 +24,7 @@
 <link rel="stylesheet" href="{{ asset('css/components.css') }}">
 <link rel="stylesheet" href="{{ asset('css/pages.css') }}">
 <script>document.documentElement.className = 'js';</script>
+{% block head_extra %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -28,7 +38,7 @@
       <ul>
         <li><a href="{{ url_for('search') }}" {% if p.startswith('/search') or p.startswith('/course') or p.startswith('/enquire') %}aria-current="page"{% endif %}>Search</a></li>
         <li><a href="{{ url_for('compare') }}" {% if p.startswith('/compare') %}aria-current="page"{% endif %}>Compare{% if cmpn %}<span class="count" aria-label="{{ cmpn }} selected">{{ cmpn }}</span>{% endif %}</a></li>
-        <li><a href="{{ url_for('guide') }}" {% if p.startswith('/guide') %}aria-current="page"{% endif %}>How to use this</a></li>
+        <li><a href="{{ url_for('guide') }}" {% if p.startswith('/guide') %}aria-current="page"{% endif %}>How it works</a></li>
         {% if role == 'employer' %}<li><a href="{{ url_for('my_enquiries') }}" {% if p.startswith('/enquiries') %}aria-current="page"{% endif %}>My enquiries</a></li>{% endif %}
         {% if role == 'provider' %}<li><a href="{{ url_for('provider') }}" {% if p == '/provider' or p.startswith('/provider/') %}aria-current="page"{% endif %}>Provider dashboard{% if newleads %}<span class="count" aria-label="{{ newleads }} new enquiries">{{ newleads }}</span>{% endif %}</a></li>{% endif %}
         {% if role == 'admin' %}<li><a href="{{ url_for('admin') }}" {% if p.startswith('/admin') %}aria-current="page"{% endif %}>Admin</a></li>{% endif %}
@@ -72,7 +82,7 @@
         <ul>
           <li><a href="{{ url_for('search') }}">Search programmes</a></li>
           <li><a href="{{ url_for('compare') }}">Compare</a></li>
-          <li><a href="{{ url_for('guide') }}">How to use this system</a></li>
+          <li><a href="{{ url_for('guide') }}">How it works</a></li>
           <li><a href="{{ url_for('terms') }}">Terms of use</a></li>
           <li><a href="{{ url_for('privacy') }}">Privacy and consent (POPIA)</a></li>
         </ul>

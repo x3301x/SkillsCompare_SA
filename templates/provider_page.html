@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import seal, seals, price, icon %}
 {% block title %}{{ o.name }} · SkillsCompare SA{% endblock %}
+{% block desc %}Training programmes from {{ o.name }}, {{ o.city }}, {{ o.province }}: price, duration, format and credential status in one comparable view.{% endblock %}
 {% block c %}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('search') }}">Search</a> <span aria-hidden="true">/</span> Provider</nav>
 <div class="page-head"><p class="eyebrow">Training provider</p><h1>{{ o.name }}</h1>

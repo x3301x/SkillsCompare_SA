@@ -1,4 +1,5 @@
 """Seed data and schema for the SkillsCompare SA prototype. All organisations, courses and people are fictional."""
+import os
 import random, sqlite3, datetime as dt
 from werkzeug.security import generate_password_hash
 
@@ -65,7 +66,7 @@ def seed(DB, CONSENT):
     con.execute("insert into orgs values(18,'Newcomer Training CC','private','Pretoria','Gauteng','pending','info@newcomer.example','provider')")
     for e, role, n, o in [('employer@demo.co.za', 'employer', 'Thandi Mokoena', 16), ('provider@demo.co.za', 'provider', 'Pieter van Wyk', 1),
                           ('admin@demo.co.za', 'admin', 'Admin User', 17), ('new@demo.co.za', 'provider', 'Nomsa Dlamini', 18)]:
-        con.execute('insert into users(email,pw,role,name,org_id) values(?,?,?,?,?)', (e, generate_password_hash('demo1234'), role, n, o))
+        con.execute('insert into users(email,pw,role,name,org_id) values(?,?,?,?,?)', (e, generate_password_hash(os.environ.get('DEMO_PASSWORD', 'demo1234')), role, n, o))
     intakes = ['2027-01-18', '2027-02-08', '2027-02-22', '2027-03-08', '2027-04-12', '2027-05-10']   # next intake dates; every 7th course publishes none
     for i, (p, cat, t, d, m, pr, u, cap) in enumerate(C):
         o = PROVS[p - 1]

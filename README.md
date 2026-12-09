@@ -18,7 +18,15 @@ Search, compare and enquire about South African training programmes. Flask 3 + S
 
 Production: `gunicorn --bind 0.0.0.0:$PORT app:app` (see `Procfile` / `.replit`).
 
-## Demo accounts (password `demo1234`)
+## Demo accounts
+Three accounts are created with the sample data. **Before putting the site online, set a private password** with `DEMO_PASSWORD` (default `demo1234`) when the database is first created. Anyone who knows the default can sign in as admin.
+
+The sign-in details are hidden from the public pages. Set `DEMO_ACCOUNTS=1` to show them on the log-in page and to switch on the guided demo steps in `/guide`, for example while presenting. Leave it unset for the public site.
+
+```
+DEMO_PASSWORD='choose-something-private' DEMO_ACCOUNTS=1 python app.py
+```
+
 | Role | Email | Can |
 |---|---|---|
 | Employer | employer@demo.co.za | search, compare, enquire, view and withdraw own enquiries |
@@ -26,7 +34,7 @@ Production: `gunicorn --bind 0.0.0.0:$PORT app:app` (see `Procfile` / `.replit`)
 | Admin | admin@demo.co.za | approve providers and listings, record verification, view audit trail |
 
 ## Sample journey
-Open `/guide` (also "How to use this" in the menu) for the scripted walkthrough with deep links. In short: search "project management", Johannesburg, 25 learners. Expect 5 results (3 priced, 2 Request Quote). Compare up to three, enquire with POPIA consent, then log in as the provider to see the lead and as admin to approve a listing and change verification.
+Open `/guide` (also "How it works" in the menu; the guided steps appear when `DEMO_ACCOUNTS=1`) for the scripted walkthrough with deep links. In short: search "project management", Johannesburg, 25 learners. Expect 5 results (3 priced, 2 Request Quote). Compare up to three, enquire with POPIA consent, then log in as the provider to see the lead and as admin to approve a listing and change verification.
 
 ## Listings from public sources
 Providers can also be compiled from public accreditation lists and provider websites, then reviewed before they go live.
@@ -96,3 +104,13 @@ What it does and does not do
 - Tests: `python scanner/test_scanner.py` (local fixture pages, no internet needed).
 
 Not built: re-scanning existing listings to refresh prices, and matching register entries to websites (the sources file is that list).
+
+## SEO, speed and responsiveness
+
+- **Set `SITE_URL`** (for example `SITE_URL=https://skillscompare.co.za`) before going live so canonical links, social previews and `sitemap.xml` use the real address.
+- Every page has its own title and description, a canonical link, and Open Graph and Twitter tags (share image `static/img/og.png`).
+- Course pages carry `Course` structured data. A price is included only when one is stated, and never for quote-only courses. The home page carries `Organization` and `WebSite` data with a search action.
+- `/robots.txt` and `/sitemap.xml` are generated from the database. The sitemap lists the home, search, terms and privacy pages, every listed course and every approved provider.
+- Only public pages are indexable. Filtered search results, compare, log-in, dashboards, enquiries, evidence files and the demo guide are `noindex` (meta tag and `X-Robots-Tag` header).
+- HTML is gzip-compressed (about 24 KB down to 6 KB for the home page). Fonts are preloaded, and CSS, JS and fonts use versioned long-cache URLs. Behind a host or CDN, also enable compression for static files.
+- Checked at 320, 375, 414, 768, 1024, 1280 and 1440 px: no horizontal scrolling, one `h1` per page, and axe (WCAG 2.1 A/AA and best-practice) reports 0 violations at 375 and 1280 px.

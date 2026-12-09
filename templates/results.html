@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import seals, price, icon, source_tag %}
-{% block title %}Search results · SkillsCompare SA{% endblock %}
+{% block title %}Search training courses · SkillsCompare SA{% endblock %}
+{% block desc %}Search and filter training programmes from South African providers by category, city, price, duration, format and credential status.{% endblock %}
 
 {#- Active filters, collected once so the chips, the count badge and the empty state agree. -#}
 {% set active = [] %}

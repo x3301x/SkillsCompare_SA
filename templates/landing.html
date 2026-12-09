@@ -2,6 +2,7 @@
 {% from '_macros.html' import seal, seals, price, icon %}
 {% block title %}SkillsCompare SA: one search, comparable training options{% endblock %}
 
+{% block head_extra %}<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"SkillsCompare SA","url":"{{ seo.site }}/","logo":"{{ seo.site }}{{ url_for('static', filename='img/icon-512.png') }}"},{"@type":"WebSite","name":"SkillsCompare SA","url":"{{ seo.site }}/","inLanguage":"en-ZA","potentialAction":{"@type":"SearchAction","target":"{{ seo.site }}/search?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script>{% endblock %}
 {% block full %}
 {#- ============ HERO ============ -#}
 <section class="hero on-dark" aria-labelledby="hero-title">

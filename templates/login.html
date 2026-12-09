@@ -13,12 +13,12 @@
       <p class="mut">New here? <a href="{{ url_for('register', role='employer', next=nxt or None) }}">Create an account</a></p>
     </form>
   </div>
-  <aside class="auth__demo" aria-label="Demo accounts">
+  {% if demo.on %}<aside class="auth__demo" aria-label="Demo accounts">
     <h2>Demo accounts</h2>
-    <p class="mut">Password for all three: <span class="mono">demo1234</span></p>
+    <p class="mut">Password for all three: <span class="mono">{{ demo.pw }}</span></p>
     <ul class="demo">{% for e, r, d in [('employer@demo.co.za', 'Employer', 'Search, compare, enquire'), ('provider@demo.co.za', 'Provider', 'Courses and leads'), ('admin@demo.co.za', 'Admin', 'Approvals, verification, audit')] %}
-      <li><div><strong>{{ r }}</strong><span class="mut">{{ d }}</span><span class="mono">{{ e }}</span></div><button type="button" class="btn sec sm" data-fill-email="{{ e }}" data-fill-pass="demo1234">Fill<span class="vh"> {{ r }} credentials</span></button></li>{% endfor %}</ul>
+      <li><div><strong>{{ r }}</strong><span class="mut">{{ d }}</span><span class="mono">{{ e }}</span></div><button type="button" class="btn sec sm" data-fill-email="{{ e }}" data-fill-pass="{{ demo.pw }}">Fill<span class="vh"> {{ r }} credentials</span></button></li>{% endfor %}</ul>
     <p class="mut">New: <a href="{{ url_for('guide') }}#journey">guided demo script</a></p>
-  </aside>
+  </aside>{% endif %}
 </div>
 {% endblock %}

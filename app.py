@@ -130,7 +130,49 @@ def ctx():
         return urlencode(items)
     newleads = q("select count(*) from enquiries e join courses c on c.id=e.course_id where c.org_id=? and e.status='new' and e.consent_at is not null", (session.get('org'),), one=True)[0] if session.get('role') == 'provider' else 0
     return dict(newleads=newleads, csrf=lambda: Markup(f'<input type="hidden" name="_csrf" value="{session["csrf"]}">'), cmpn=len(session.get('cmp', [])), cmp_items=[dict(id=i, title=titles[i]) for i in ids if i in titles], asset=asset, cmp_ids=session.get('cmp', []), qs=qs,
-                user=session.get('email'), role=session.get('role'))
+                user=session.get('email'), role=session.get('role'),
+                demo=dict(on=DEMO_ON, pw=DEMO_PW), seo=dict(robots=robots_for(request.endpoint, request.args), canon=site() + request.path, site=site(), og=site() + url_for('static', filename='img/og.png')))
+
+# ---------------------------------------------------------------- SEO, crawler rules and response headers
+DEMO_ON, DEMO_PW = bool(os.environ.get('DEMO_ACCOUNTS')), os.environ.get('DEMO_PASSWORD', 'demo1234')   # demo sign-in details are shown only when DEMO_ACCOUNTS is set
+SITE_URL = os.environ.get('SITE_URL', '').rstrip('/')   # set to the public address (e.g. https://skillscompare.co.za) so canonical links and the sitemap use it
+PUBLIC_EPS = ('home', 'search', 'course', 'provider_page', 'terms', 'privacy')
+def site(): return SITE_URL or request.url_root.rstrip('/')
+def robots_for(ep, args):
+    searched = any(args.get(k) for k in SEARCH_KEYS)
+    if ep in ('home', 'search') and searched: return 'noindex,follow'       # filtered result pages are not indexed; the courses they link to are
+    if ep in PUBLIC_EPS or (ep == 'guide' and not DEMO_ON): return 'index,follow'
+    return 'noindex,nofollow'                                                # log-in, dashboards, enquiries, compare, the demo guide, errors
+def ld_json(obj): return Markup(json.dumps(obj, ensure_ascii=False).replace('</', '<\\/'))
+@app.after_request
+def headers(resp):
+    resp.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    resp.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    if (resp.status_code == 200 and not resp.direct_passthrough and resp.mimetype in ('text/html', 'application/xml', 'text/plain', 'text/csv') and 'gzip' in request.headers.get('Accept-Encoding', '')
+            and 'Content-Encoding' not in resp.headers):   # smaller pages on slow mobile connections; static files are compressed by the host/CDN
+        import gzip; data = gzip.compress(resp.get_data(), 5)
+        if len(data) < resp.content_length: resp.set_data(data); resp.headers['Content-Encoding'] = 'gzip'; resp.headers['Content-Length'] = len(data); resp.headers.add('Vary', 'Accept-Encoding')
+    ep = request.endpoint
+    if ep and ep != 'static' and robots_for(ep, request.args).startswith('noindex'): resp.headers['X-Robots-Tag'] = 'noindex'
+    return resp
+@app.route('/robots.txt')
+def robots_txt():
+    body = 'User-agent: *\nAllow: /\n' + ''.join(f'Disallow: {p}\n' for p in ('/admin', '/provider/', '/provider$', '/login', '/register', '/logout', '/enquire/', '/enquiries', '/thanks/', '/evidence/', '/compare', '/providers/*/claim', '/search?*')) + f'\nSitemap: {site()}/sitemap.xml\n'
+    return Response(body, mimetype='text/plain')
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    base = site(); urls = [(base + url_for('home'), None), (base + url_for('search'), None), (base + url_for('guide'), None), (base + url_for('terms'), None), (base + url_for('privacy'), None)]
+    for r in q("select c.id, c.price_updated pu from courses c join orgs o on o.id=c.org_id where c.status='listed' and o.status='approved' order by c.id"):
+        urls.append((f"{base}/course/{r['id']}", r['pu']))
+    for r in q("select distinct o.id from orgs o join courses c on c.org_id=o.id where o.kind='provider' and o.status='approved' and c.status='listed' order by o.id"):
+        urls.append((f"{base}/providers/{r['id']}", None))
+    from xml.sax.saxutils import escape
+    items = ''.join(f"<url><loc>{escape(u)}</loc>" + (f"<lastmod>{m}</lastmod>" if m and len(m) == 10 else '') + "</url>" for u, m in urls)
+    return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + items + '</urlset>', mimetype='application/xml')
+@app.route('/site.webmanifest')
+def manifest():
+    return Response(json.dumps({'name': 'SkillsCompare SA', 'short_name': 'SkillsCompare', 'start_url': '/', 'display': 'standalone', 'background_color': '#F2F6F3', 'theme_color': '#0A2A21',
+                                'icons': [{'src': url_for('static', filename='img/icon-192.png'), 'sizes': '192x192', 'type': 'image/png'}, {'src': url_for('static', filename='img/icon-512.png'), 'sizes': '512x512', 'type': 'image/png'}]}), mimetype='application/manifest+json')
 
 # ---------------------------------------------------------------- public / employer routes
 SEARCH_KEYS = ('q', 'cat', 'city', 'province', 'mode', 'ptype', 'cred', 'ckind', 'start', 'maxp', 'maxd', 'learners')
@@ -156,7 +198,15 @@ def search():
 @app.route('/course/<int:cid>')
 def course(cid):
     c = getc(cid); n = num(request.args.get('learners')) or 0
-    return render_template('course.html', c=c, cs=creds(c), cost=cost(c, n or 25), n=n or 25)
+    ld = {'@context': 'https://schema.org', '@type': 'Course', 'name': c['title'], 'description': (c['summary'] or c['outcomes'] or c['title']), 'url': f"{site()}/course/{cid}",
+          'provider': {'@type': 'Organization', 'name': c['org'], 'url': f"{site()}/providers/{c['org_id']}"},
+          'hasCourseInstance': dict({'@type': 'CourseInstance', 'courseMode': {'online': 'online', 'onsite': 'onsite', 'blended': ['online', 'onsite']}.get(c['mode'], 'onsite'),
+                                     'location': {'@type': 'Place', 'address': {'@type': 'PostalAddress', 'addressLocality': c['city'], 'addressRegion': c['province'], 'addressCountry': 'ZA'}}},
+                                    **({'startDate': c['starts']} if c['starts'] else {}),
+                                    **({'courseWorkload': f"P{c['days']}D"} if c['days'] else {}))}
+    if c['price_type'] == 'fixed' and c['price']:   # only a stated price is ever published; quote-only courses carry none
+        ld['offers'] = {'@type': 'Offer', 'priceCurrency': 'ZAR', 'price': c['price'], 'description': 'Price per learner' if c['price_unit'] == 'learner' else 'Price per group (cohort)'}
+    return render_template('course.html', c=c, cs=creds(c), cost=cost(c, n or 25), n=n or 25, ld=ld_json(ld))
 def getc(cid):
     c = q("select c.*,o.name org,o.type otype,o.email,k.name cat,o.claim,o.source_url osrc,o.collected_on ocol,o.accreditation oacc from courses c join orgs o on o.id=c.org_id join categories k on k.id=c.cat_id where c.id=? and c.status='listed' and o.status='approved'", (cid,), one=True)
     if not c: abort(404)
