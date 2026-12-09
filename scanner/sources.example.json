@@ -1,0 +1,36 @@
+{
+  "_how": "Fill terms_reviewed (e.g. 'KM read terms 2026-12-10') once someone has read the site's terms. Sources without it are skipped.",
+  "sources": [
+    {
+      "provider": {
+        "name": "Henley Business School Africa",
+        "type": "exec-ed",
+        "city": "Johannesburg",
+        "province": "Gauteng"
+      },
+      "url": "https://www.henleysa.ac.za/short-courses/nextgen-project-management",
+      "category": "Project management",
+      "terms_reviewed": ""
+    },
+    {
+      "provider": {
+        "name": "Enterprises UP",
+        "type": "university"
+      },
+      "url": "https://www.enterprises.up.ac.za/course/online-short-course-on-project-management-principles-practices-and-scheduling-2",
+      "category": "Project management",
+      "terms_reviewed": ""
+    },
+    {
+      "provider": {
+        "name": "Coverland Roofing Academy (BMI South Africa)",
+        "type": "private",
+        "city": "Germiston",
+        "province": "Gauteng"
+      },
+      "url": "https://bmigroup.com/za/coverland-roofing-academy/training-courses/working-at-heights",
+      "category": "Occupational health & safety",
+      "terms_reviewed": ""
+    }
+  ]
+}

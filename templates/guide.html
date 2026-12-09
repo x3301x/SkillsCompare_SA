@@ -180,9 +180,13 @@
           <tr><td data-label="Requirement">Upload accreditation documents with validity dates; lead status new, contacted, quoted, closed</td><td data-label="Brief">§6</td><td data-label="Where to see it"><a href="{{ url_for('provider') }}#credentials">Credentials</a>, <a href="{{ url_for('provider') }}#leads">Leads</a></td></tr>
           <tr><td data-label="Requirement">Admin approves providers, moderates listings, reviews evidence, manages categories, sees funnel, exports CSV</td><td data-label="Brief">§6</td><td data-label="Where to see it"><a href="{{ url_for('admin') }}">Admin dashboard</a></td></tr>
           <tr class="grp"><th colspan="3" scope="colgroup">Other</th></tr>
-          <tr><td data-label="Requirement">Value proposition used verbatim; clearly not a provider, payment processor or LMS</td><td data-label="Brief">§1</td><td data-label="Where to see it"><a href="{{ url_for('home') }}">Home page</a> headline; banner and footer on every page</td></tr>
+          <tr><td data-label="Requirement">Value proposition used verbatim; the service is only search, compare and enquiry</td><td data-label="Brief">§1</td><td data-label="Where to see it"><a href="{{ url_for('home') }}">Home page</a> headline and “How it works”. No page takes payment, sells training or tracks learners.</td></tr>
           <tr><td data-label="Requirement">Published terms; POPIA-minded consent and data flows</td><td data-label="Brief">§8</td><td data-label="Where to see it"><a href="{{ url_for('terms') }}">Terms</a>, <a href="{{ url_for('privacy') }}">Privacy and consent</a></td></tr>
           <tr><td data-label="Requirement">Reasonable mobile performance; accessible forms</td><td data-label="Brief">§8</td><td data-label="Where to see it">Every page: labelled fields, visible keyboard focus, no photographs, and fonts served from this site</td></tr>
+          <tr class="grp"><th colspan="3" scope="colgroup">Added beyond the brief</th></tr>
+          <tr><td data-label="Requirement">Providers compiled from public sources are reviewed before they appear, labelled “Unclaimed listing”, dated and linked to their source</td><td data-label="Brief">New</td><td data-label="Where to see it"><a href="#public-sources">Public-source listings</a>, <a href="/admin#import">Imports and claims</a> (admin)</td></tr>
+          <tr><td data-label="Requirement">Every published price shows when it was last updated; old prices are flagged</td><td data-label="Brief">New</td><td data-label="Where to see it"><a href="{{ url_for('search') }}?q=certificate+in+project">Results</a>: “Price updated” under each price</td></tr>
+          <tr><td data-label="Requirement">A provider can claim a listing; an admin confirms before any editing</td><td data-label="Brief">New</td><td data-label="Where to see it"><a href="#public-sources">Public-source listings</a>, step 4</td></tr>
         </tbody>
       </table></div>
     </section>

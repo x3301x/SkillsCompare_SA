@@ -1,0 +1,20 @@
+{
+  "_how": "Candidate pages found 9 Dec 2026 by web search. Accreditation is as each provider claims on its own site and is NOT yet checked against the SETA/QCTO register. Fill terms_reviewed after reading each site's terms, or the scanner skips the page.",
+  "sources": [
+    {"provider": {"name": "BOTI", "type": "private", "city": "Johannesburg", "province": "Gauteng"},
+     "url": "https://www.boti.co.za/courses/occupational-health-safety-course/", "category": "Occupational health & safety", "terms_reviewed": "",
+     "_expect": "Claims SETA & QCTO accreditation. Page shows several per-group prices, so price should be left blank with a note."},
+    {"provider": {"name": "BOTI", "type": "private", "city": "Johannesburg", "province": "Gauteng"},
+     "url": "https://www.boti.co.za/?p=7000", "category": "Project management", "terms_reviewed": "",
+     "_expect": "Project management short course."},
+    {"provider": {"name": "BOTI", "type": "private", "city": "Johannesburg", "province": "Gauteng"},
+     "url": "https://www.boti.co.za/courses/introduction-to-computers/", "category": "IT, AI & digital skills", "terms_reviewed": "",
+     "_expect": "Shows 'Price on request', so should come out as Request Quote. Page mentions both 1 day and 2 days, so duration should be blank."},
+    {"provider": {"name": "Digital School of Marketing", "type": "private"},
+     "url": "https://digitalschoolofmarketing.co.za/courses/project-management-course", "category": "Project management", "terms_reviewed": "",
+     "_expect": "Claims MICT SETA accreditation. R7800 plus R5200, R13000 and R680 on the page, so price should be left blank."},
+    {"provider": {"name": "Accelerate Management College", "type": "private"},
+     "url": "https://acceleratemanagementschool.co.za/course/health-and-safety/occupational-health-and-safety-management", "category": "Occupational health & safety", "terms_reviewed": "",
+     "_expect": "Claims QCTO accreditation. Online, 6 to 13 weeks (not days), R395 per month: tests non-day durations and monthly pricing."}
+  ]
+}

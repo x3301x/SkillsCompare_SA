@@ -378,3 +378,8 @@
 .srcnote__tag{display:inline-block;font:700 var(--t-2xs)/1.5 var(--font-text);letter-spacing:.06em;text-transform:uppercase;padding:.05rem .55rem;margin-right:var(--s-2);border-radius:999px;background:var(--paper-2);color:var(--ink)}
 .price__upd{display:block;margin-top:var(--s-1);font-size:var(--t-xs);color:var(--ink-3)}
 .price__upd.is-stale{color:var(--review);font-weight:600}
+
+/* Touch targets: 44px minimum for links that stand alone */
+.seg a{min-height:var(--tap)}
+.crumbs a{display:inline-flex;align-items:center;min-height:var(--tap)}
+@media(max-width:47.99em){.rtable td>a,.rtable th>a{display:inline-flex;align-items:center;min-height:var(--tap)}}

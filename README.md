@@ -74,3 +74,25 @@ Terms of use for each source must be read before any automated collection.
 - To reset the demo data, delete `skillscompare.db` and restart; it reseeds.
 - Uploaded evidence is stored in `uploads/`. Replit's disk may reset on redeploy; use external storage for anything real.
 - Business rules live in `app.py`; seed data in `seed.py`; markup in `templates/`; styling in `static/css/` (tokens, base, components, pages).
+
+## Automated scanner
+
+`scanner/scan.py` reads the provider course pages you list and writes the JSON file the admin review queue imports. Nothing it finds is public until an administrator approves it.
+
+```
+python scanner/scan.py scanner/sources.json --out scan.json --contact you@example.co.za
+python import_providers.py scan.json        # then review under Admin > Import
+```
+
+`scanner/sources.json` is a list of `{provider: {name, type, city, province}, url, category, terms_reviewed}`. Copy `scanner/sources.example.json` to start.
+
+What it does and does not do
+- Fetches only the listed URLs (no crawling), obeys robots.txt and crawl-delay, waits 3 s between requests to a site, refuses private addresses, and skips any source with an empty `terms_reviewed`. Someone must read each site's terms first.
+- Records only what the page states: title, price, duration, delivery mode, next future intake. Several different prices, mixed durations or modes are left blank and explained in the programme's notes with the page text it came from.
+- Price date is the day the page was read. Accreditation is never recorded from a page; it is flagged for checking against the register.
+- Group size, city and province per course are filled in by the reviewer.
+- `--llm` (needs `ANTHROPIC_API_KEY`) asks a model to fill gaps; each answer is kept only if the page text contains it.
+- Run it weekly with cron (Linux/Mac) or Task Scheduler (Windows).
+- Tests: `python scanner/test_scanner.py` (local fixture pages, no internet needed).
+
+Not built: re-scanning existing listings to refresh prices, and matching register entries to websites (the sources file is that list).

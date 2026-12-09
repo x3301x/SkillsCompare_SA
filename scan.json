@@ -1,0 +1,76 @@
+{
+  "about": "Scanner output, 2026-12-09. Values are as stated on each source page; see each programme’s notes.",
+  "providers": [
+    {
+      "source_url": "https://www.boti.co.za/courses/occupational-health-safety-course/",
+      "collected_on": "2026-12-09",
+      "provider": {
+        "name": "BOTI",
+        "type": "private",
+        "city": "Johannesburg",
+        "province": "Gauteng"
+      },
+      "courses": [
+        {
+          "title": "Occupational Health and Safety (OHS) Course (2 days)",
+          "summary": "Two-day OHS course for South African workplaces: the OHS Act, safety reps and committees, hazards, risk assessment and safety plans. Book or get a quote.",
+          "category": "Occupational health & safety",
+          "source_url": "https://www.boti.co.za/courses/occupational-health-safety-course/",
+          "notes": "No price recorded: several different amounts appear (R5,491, R7,594, R10,326). Pick the right one from the source page. No duration recorded: the page mentions 1 days, 2 days. Delivery mode not recorded: the page mentions online, onsite. Choose one. No intake dates stated. The page mentions accreditation: “…t ★ 4.8/5 from 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protecte…” “…/5 from 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protected] E-l…” “…om 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protected] E-learning log…”. Nothing is recorded as accreditation. Check it against the register. Maximum group size is not extracted; enter it when reviewing."
+        },
+        {
+          "title": "Project Management Course &#8211; Fundamentals (1 day)",
+          "summary": "One-day project management course in South Africa: plan scope, schedule, budget and risk on a real project. On-site or online. Book or get a quote.",
+          "category": "Project management",
+          "source_url": "https://www.boti.co.za/?p=7000",
+          "notes": "No price recorded: several different amounts appear (R2,940, R3,982, R5,654). Pick the right one from the source page. No duration recorded: the page mentions 1 days, 2 days, 3 days. Delivery mode not recorded: the page mentions blended, online, onsite. Choose one. No intake dates stated. The page mentions accreditation: “…t ★ 4.8/5 from 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protecte…” “…/5 from 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protected] E-l…” “…om 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protected] E-learning log…”. Nothing is recorded as accreditation. Check it against the register. Maximum group size is not extracted; enter it when reviewing."
+        },
+        {
+          "title": "Introduction to Computers and Microsoft Office Basics (2 days)",
+          "summary": "Two-day basic computer course in South Africa for first-time users: Windows, files, email, safe internet and first steps in Office. Book or get a quote.",
+          "category": "IT, AI & digital skills",
+          "source_url": "https://www.boti.co.za/courses/introduction-to-computers/",
+          "notes": "No price recorded: several different amounts appear (R5,491, R7,594, R10,326). Pick the right one from the source page. No duration recorded: the page mentions 1 days, 2 days, 5 days. Delivery mode not recorded: the page mentions online, onsite. Choose one. No intake dates stated. The page mentions accreditation: “…t ★ 4.8/5 from 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protecte…” “…/5 from 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protected] E-l…” “…om 810+ Google reviews·Level 1 B-BBEE·SETA & QCTO accredited 011 882 8853 [email protected] E-learning log…”. Nothing is recorded as accreditation. Check it against the register. Maximum group size is not extracted; enter it when reviewing."
+        }
+      ]
+    },
+    {
+      "source_url": "https://digitalschoolofmarketing.co.za/courses/project-management-course",
+      "collected_on": "2026-12-09",
+      "provider": {
+        "name": "Digital School of Marketing",
+        "type": "private"
+      },
+      "courses": [
+        {
+          "title": "Principles of Graphic Design Course",
+          "mode": "online",
+          "summary": "Master project management course, skills to plan and execute projects smoothly for sales success. Enroll now & Boost your career with our course!",
+          "category": "Project management",
+          "source_url": "https://digitalschoolofmarketing.co.za/courses/project-management-course",
+          "notes": "No price recorded: several different amounts appear (R680, R3,900, R9,100, R13,000). Pick the right one from the source page. Duration not stated on the page. Delivery mode “online” inferred from the words ['online'] on the page. No intake dates stated. The page mentions accreditation: “…nt with an upfront payment Get started right away Accredited and Online Full time student support Price: R390…” “…3000 Register 10% upfront discount for corporates Accreditation The Project Management Course is accredited throu…” “…es Accreditation The Project Management Course is accredited through MICT SETA. QLS – Quality License Scheme (…”. Nothing is recorded as accreditation. Check it against the register. Maximum group size is not extracted; enter it when reviewing."
+        }
+      ]
+    },
+    {
+      "source_url": "https://acceleratemanagementschool.co.za/course/health-and-safety/occupational-health-and-safety-management",
+      "collected_on": "2026-12-09",
+      "provider": {
+        "name": "Accelerate Management College",
+        "type": "private"
+      },
+      "courses": [
+        {
+          "title": "Occupational Health and Safety Management course",
+          "price": 299,
+          "price_updated": "2026-12-09",
+          "mode": "online",
+          "summary": "Improve workplace safety and compliance with Accelerate Management's Occupational Health and Safety Management Course, designed for effective training.",
+          "category": "Occupational health & safety",
+          "source_url": "https://acceleratemanagementschool.co.za/course/health-and-safety/occupational-health-and-safety-management",
+          "notes": "Price R299 from page text “…Health and Safety Management Course Black November Special! R299 P/M NO CONTRACT NO DEPOSIT MONTH TO MONTH Register Now Enqu…”. The price date is the date this page was read. VAT status and whether it is per person are not assumed. Price basis (per person or per group) is not stated; confirm before publishing. Duration not stated on the page. Delivery mode “online” inferred from the words ['online'] on the page. No intake dates stated. The page mentions accreditation: “…r Now Enquire About this course Type Short Course Accredited No (QCTO-aligned) Mode Online Duration 6 – 13 wee…” “…bout this course Type Short Course Accredited No (QCTO-aligned) Mode Online Duration 6 – 13 weeks Price…” “…ion At Accelerate Management College, we offer an accredited online Occupational Health and Safety course. Thi…”. Nothing is recorded as accreditation. Check it against the register. Maximum group size is not extracted; enter it when reviewing."
+        }
+      ]
+    }
+  ]
+}
